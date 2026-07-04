@@ -1,0 +1,90 @@
+
+
+# Only primary clock is needed now, ISE derives the rest via feedback loop
+NET "clk_25mHz" TNM_NET = "TNM_IN_CLK";
+TIMESPEC "TS_IN_CLK" = PERIOD "TNM_IN_CLK" 40 ns HIGH 50%;
+
+
+
+
+#. 	Physical Pin Assignments
+#	system
+NET	"clk_25mHz"		LOC = "P55"	| IOSTANDARD = LVCMOS33;  	  
+
+#	stm32 	 
+ 
+NET	"fsmc_addr<0>"	LOC = "P143"| IOSTANDARD = LVCMOS33; 
+NET	"fsmc_addr<1>"	LOC = "P142"| IOSTANDARD = LVCMOS33; 
+NET	"fsmc_addr<2>"	LOC = "P141"| IOSTANDARD = LVCMOS33; 
+NET	"fsmc_addr<3>"	LOC = "P140"| IOSTANDARD = LVCMOS33; 
+NET	"fsmc_addr<4>"	LOC = "P139"| IOSTANDARD = LVCMOS33; 
+NET	"fsmc_addr<5>"	LOC = "P138"| IOSTANDARD = LVCMOS33; 
+NET	"fsmc_addr<6>"	LOC = "P137"| IOSTANDARD = LVCMOS33; 
+NET	"fsmc_addr<7>"	LOC = "P134"| IOSTANDARD = LVCMOS33; 
+NET	"fsmc_addr<8>"	LOC = "P100"| IOSTANDARD = LVCMOS33; 
+NET	"fsmc_addr<9>"	LOC = "P101"| IOSTANDARD = LVCMOS33; 
+
+NET "fsmc_data<0>"  LOC = "P133" | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "fsmc_data<1>"  LOC = "P132" | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "fsmc_data<2>"  LOC = "P131" | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "fsmc_data<3>"  LOC = "P127" | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "fsmc_data<4>"  LOC = "P126" | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "fsmc_data<5>"  LOC = "P124" | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "fsmc_data<6>"  LOC = "P123" | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "fsmc_data<7>"  LOC = "P121" | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "fsmc_data<8>"  LOC = "P120" | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "fsmc_data<9>"  LOC = "P119" | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "fsmc_data<10>" LOC = "P118" | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "fsmc_data<11>" LOC = "P117" | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "fsmc_data<12>" LOC = "P116" | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "fsmc_data<13>" LOC = "P115" | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "fsmc_data<14>" LOC = "P114" | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "fsmc_data<15>" LOC = "P112" | IOSTANDARD = LVCMOS33 | PULLUP;	
+	
+NET	"fsmc_ne_N"		LOC = "P111" | IOSTANDARD = LVCMOS33; 
+NET	"fsmc_noe_N"	LOC = "P104" | IOSTANDARD = LVCMOS33; 
+NET	"fsmc_nwe_N"	LOC = "P105" | IOSTANDARD = LVCMOS33; 
+NET	"fpga_2_stm32_interrupt_N"	LOC = "P80"| IOSTANDARD = LVCMOS33;   
+						  
+#	stm32 spi
+
+NET	"spi_mosi"		LOC = "P82"  | IOSTANDARD = LVCMOS33; 
+NET	"spi_sck"		LOC = "P81"  | IOSTANDARD = LVCMOS33; 
+NET	"spi_nss"		LOC = "P84"  | IOSTANDARD = LVCMOS33; 
+NET	"spi_miso"		LOC = "P83"  | IOSTANDARD = LVCMOS33; 
+
+#	kpa uart   (DD1)
+NET "gpio_0_ten"		LOC = "P75"	 | IOSTANDARD = LVCMOS33;  
+NET	"uart_kpa_ten0" 	LOC = "P67"	 | IOSTANDARD = LVCMOS33; 	
+NET "uart_stm32_2_fpga"	LOC = "P97"	 | IOSTANDARD = LVCMOS33; 
+NET "uart_fpga_2_kpa"	LOC = "P78"	 | IOSTANDARD = LVCMOS33; 
+NET "uart_kpa_2_fpga"	LOC = "P66"	 | IOSTANDARD = LVCMOS33; 
+NET "uart_fpga_2_stm32"	LOC = "P95"	 | IOSTANDARD = LVCMOS33; 
+
+#	vt100 uart	 (DD2) 
+NET "uart_vt100_ten"			LOC = "P61"	 | IOSTANDARD = LVCMOS33;
+NET "uart_stm32_vt100_2_fpga"	LOC = "P94"	 | IOSTANDARD = LVCMOS33; 
+NET "uart_fpga_2_vt100"			LOC = "P62"	 | IOSTANDARD = LVCMOS33; 
+NET "uart_vt100_2_fpga"			LOC = "P51"	 | IOSTANDARD = LVCMOS33; 
+NET "uart_fpga_2_stm32_vt100"	LOC = "P93"	 | IOSTANDARD = LVCMOS33; 
+  
+#  	FPGA uarts	 
+#	--- msb	---
+NET "uart_msb_rx"		LOC = "P8"	 | IOSTANDARD = LVCMOS33;
+NET "uart_msb_tx"	  	LOC = "P6"	 | IOSTANDARD = LVCMOS33;
+NET "uart_msb_ten"	  	LOC = "P7"	 | IOSTANDARD = LVCMOS33;	
+
+#	--- pspm ---
+NET "uart_pspm_rx"		LOC = "P5"	 | IOSTANDARD = LVCMOS33;
+NET "uart_pspm_tx"	  	LOC = "P1"	 | IOSTANDARD = LVCMOS33;
+NET "uart_pspm_ten"	  	LOC = "P2"	 | IOSTANDARD = LVCMOS33;
+
+   
+
+#	debug	 
+NET "adj_permission_N" LOC = "P74" |   IOSTANDARD = LVCMOS33;
+NET	"led<0>"		LOC = "P99"	 | IOSTANDARD = LVCMOS33;
+NET	"led<1>"		LOC = "P98"	 | IOSTANDARD = LVCMOS33;
+NET "tp2"			LOC = "P79"	 | IOSTANDARD = LVCMOS33;
+NET "tp3"			LOC = "P50"	 | IOSTANDARD = LVCMOS33;	
+NET "tp4"			LOC = "P102" | IOSTANDARD = LVCMOS33;

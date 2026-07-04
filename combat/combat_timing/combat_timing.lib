@@ -1,0 +1,35 @@
+timestamp=1778249833244
+
+[$root]
+A/$root=22|""|0|1*1463614
+BinI32/$root=3*39728
+Version=9.2.2499.4581  (Windows)|0000002f789cd3cd5148cecf4d4a2c892fc9cccdcc4b57d0f53752d0cd51080e700c0a71f43303b14bf3328b33738be3cb528b006f540f9a
+
+[glbl]
+A/glbl=22|./../IMPLEMENT/TIME_SIM.V|22818|1*2922258
+BinI32/glbl=3*78027
+R=./../IMPLEMENT/TIME_SIM.V|22818
+Version=9.2.2499.4581  (Windows)|0000002f789cd3cd5148cecf4d4a2c892fc9cccdcc4b57d0f53752d0cd51080e700c0a71f43303b14bf3328b33738be3cb528b006f540f9a
+
+[main]
+A/main=22|./../IMPLEMENT/TIME_SIM.V|36|1*1464004
+BinI32/main=3*39867
+R=./../IMPLEMENT/TIME_SIM.V|36
+Version=9.2.2499.4581  (Windows)|0000002f789cd3cd5148cecf4d4a2c892fc9cccdcc4b57d0f53752d0cd51080e700c0a71f43303b14bf3328b33738be3cb528b006f540f9a
+
+[~A]
+LastVerilogToplevel=glbl
+ModifyID=50
+Version=73
+d:/Work_20XX/IT90/Work/FPGA_COMBAT/ballistic_computer/combat/IMPLEMENT/TIME_SIM.V=0*456914*583630
+
+[~MFT]
+0=11|0combat_timing.mgf|583630|127294
+1=8|1combat_timing.mgf|2922258|1463614
+3=8|3combat_timing.mgf|78027|39728
+
+[~U]
+$root=12|0*292104|
+glbl=12|0*456770||0x10
+main=12|0*292366||0x10
+

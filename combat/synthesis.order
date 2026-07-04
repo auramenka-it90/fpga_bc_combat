@@ -1,0 +1,17 @@
+i<>.\src\define.v
+i<>.\src\main.v
+i<>.\src\spi_stm32_fpga_bridge.v
+i<>.\src\system_clk_rst.v
+i<>.\src\uart\fifo_fsm.v
+i<>.\src\uart\one_shoot_f.v
+i<>.\src\uart\one_shoot_r.v
+i<>.\src\uart\uart_define.v
+i<>.\src\uart\uart_full.v
+i<>.\src\uart\uart_half_tx.v
+i<>.\src\uart\uart_rx.v
+i<>.\src\uart\uart_rx_plus_ram.v
+i<>.\src\uart\uart_tx.v
+i<>.\src\uart\uart_tx_plus_fifo.v
+i<>.\src\Modules\debug_module.v
+i<>.\src\Modules\interrupt_controller.v
+i<>.\src\Modules\pwm_controller.v

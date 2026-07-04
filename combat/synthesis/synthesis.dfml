@@ -1,0 +1,1017 @@
+Release 14.7 - xst P.20131013 (nt64)
+Copyright (c) 1995-2013 Xilinx, Inc.  All rights reserved.
+--> Parameter TMPDIR set to .
+
+
+Total REAL time to Xst completion: 0.00 secs
+Total CPU time to Xst completion: 0.09 secs
+ 
+--> Parameter xsthdpdir set to D:\Work_20xx\IT90_COMBAT\Work\BC\FPGA\ballistic_computer\combat\synthesis\xst
+
+
+Total REAL time to Xst completion: 0.00 secs
+Total CPU time to Xst completion: 0.09 secs
+ 
+--> 
+TABLE OF CONTENTS
+  1) Synthesis Options Summary
+  2) HDL Parsing
+  3) HDL Elaboration
+  4) HDL Synthesis
+       4.1) HDL Synthesis Report
+  5) Advanced HDL Synthesis
+       5.1) Advanced HDL Synthesis Report
+  6) Low Level Synthesis
+  7) Partition Report
+  8) Design Summary
+       8.1) Primitive and Black Box Usage
+       8.2) Device utilization summary
+       8.3) Partition Resource Summary
+       8.4) Timing Report
+            8.4.1) Clock Information
+            8.4.2) Asynchronous Control Signals Information
+            8.4.3) Timing Summary
+            8.4.4) Timing Details
+            8.4.5) Cross Clock Domains Report
+
+
+=========================================================================
+*                      Synthesis Options Summary                        *
+=========================================================================
+---- Source Parameters
+Input File Name                    : "main.prj"
+Input Format                       : mixed
+Ignore Synthesis Constraint File   : no
+
+---- Target Parameters
+Output File Name                   : "main"
+Output Format                      : NGC
+Target Device                      : xc6slx9tqg144-2
+
+---- Source Options
+Top Module Name                    : main
+Generics, Parameters               : {  }
+Verilog Macros                     : {  }
+Automatic FSM Extraction           : yes
+FSM Encoding Algorithm             : Auto
+Resource Sharing                   : yes
+FSM Style                          : lut
+RAM Extraction                     : yes
+RAM Style                          : auto
+ROM Extraction                     : yes
+ROM Style                          : auto
+Shift Register Extraction          : yes
+Shift Register Minimum Size        : 2
+Use DSP Block                      : auto
+Asynchronous To Synchronous        : no
+Automatic Register Balancing       : no
+Safe Implementation                : no
+
+---- Target Options
+Add IO Buffers                     : yes
+Global Maximum Fanout              : 100000
+Add Generic Clock Buffer(BUFG)     : 16
+Register Duplication               : yes
+Equivalent register Removal        : yes
+Pack IO Registers into IOBs        : auto
+LUT Combining                      : auto
+Reduce Control Sets                : auto
+Optimize Instantiated Primitives   : no
+Use Clock Enable                   : auto
+Use Synchronous Set                : auto
+Use Synchronous Reset              : auto
+
+---- General Options
+Optimization Goal                  : speed
+Optimization Effort                : 1
+Power Reduction                    : no
+Global Optimization                : allclocknets
+RTL Output                         : yes
+Write Timing Constraints           : no
+Keep Hierarchy                     : no
+Netlist Hierarchy                  : as_optimized
+Hierarchy Separator                : /
+Bus Delimiter                      : <>
+Case Specifier                     : maintain
+Cross Clock Analysis               : no
+Slice Utilization Ratio            : 100
+BRAM Utilization Ratio             : 100
+DSP48 Utilization Ratio            : 100
+Read Cores                         : yes
+Auto BRAM Packing                  : no
+Slice Utilization Ratio Delta      : 5
+
+=========================================================================
+
+
+=========================================================================
+*                          HDL Parsing                                  *
+=========================================================================
+Analyzing Verilog file "D:\Work_20xx\IT90_COMBAT\Work\BC\FPGA\ballistic_computer\combat\src\define.v" into library combat
+Analyzing Verilog file "D:\Work_20xx\IT90_COMBAT\Work\BC\FPGA\ballistic_computer\combat\src\main.v" into library combat
+Parsing verilog file "D:\Work_20xx\IT90_COMBAT\Work\BC\FPGA\ballistic_computer\combat\src\/define.v" included at line 1.
+Parsing module <main>.
+Analyzing Verilog file "D:\Work_20xx\IT90_COMBAT\Work\BC\FPGA\ballistic_computer\combat\src\spi_stm32_fpga_bridge.v" into library combat
+Parsing module <spi_stm32_fpga_bridge>.
+Analyzing Verilog file "D:\Work_20xx\IT90_COMBAT\Work\BC\FPGA\ballistic_computer\combat\src\system_clk_rst.v" into library combat
+Parsing verilog file "D:\Work_20xx\IT90_COMBAT\Work\BC\FPGA\ballistic_computer\combat\src\/define.v" included at line 1.
+Parsing module <system_clk_rst>.
+Analyzing Verilog file "D:\Work_20xx\IT90_COMBAT\Work\BC\FPGA\ballistic_computer\combat\src\uart\fifo_fsm.v" into library combat
+Parsing module <fifo_fsm>.
+Analyzing Verilog file "D:\Work_20xx\IT90_COMBAT\Work\BC\FPGA\ballistic_computer\combat\src\uart\one_shoot_f.v" into library combat
+Parsing module <one_shoot_f>.
+Analyzing Verilog file "D:\Work_20xx\IT90_COMBAT\Work\BC\FPGA\ballistic_computer\combat\src\uart\one_shoot_r.v" into library combat
+Parsing module <one_shoot_r>.
+Analyzing Verilog file "D:\Work_20xx\IT90_COMBAT\Work\BC\FPGA\ballistic_computer\combat\src\uart\uart_define.v" into library combat
+Analyzing Verilog file "D:\Work_20xx\IT90_COMBAT\Work\BC\FPGA\ballistic_computer\combat\src\uart\uart_full.v" into library combat
+Parsing module <uart_full>.
+Analyzing Verilog file "D:\Work_20xx\IT90_COMBAT\Work\BC\FPGA\ballistic_computer\combat\src\uart\uart_half_tx.v" into library combat
+Parsing module <uart_half_tx>.
+Analyzing Verilog file "D:\Work_20xx\IT90_COMBAT\Work\BC\FPGA\ballistic_computer\combat\src\uart\uart_rx.v" into library combat
+Parsing module <uart_rx>.
+Analyzing Verilog file "D:\Work_20xx\IT90_COMBAT\Work\BC\FPGA\ballistic_computer\combat\src\uart\uart_rx_plus_ram.v" into library combat
+Parsing module <uart_rx_plus_ram>.
+Analyzing Verilog file "D:\Work_20xx\IT90_COMBAT\Work\BC\FPGA\ballistic_computer\combat\src\uart\uart_tx.v" into library combat
+Parsing module <uart_tx>.
+Analyzing Verilog file "D:\Work_20xx\IT90_COMBAT\Work\BC\FPGA\ballistic_computer\combat\src\uart\uart_tx_plus_fifo.v" into library combat
+Parsing module <uart_tx_fifo>.
+Analyzing Verilog file "D:\Work_20xx\IT90_COMBAT\Work\BC\FPGA\ballistic_computer\combat\src\Modules\debug_module.v" into library combat
+Parsing verilog file "D:\Work_20xx\IT90_COMBAT\Work\BC\FPGA\ballistic_computer\combat\src\/define.v" included at line 2.
+Parsing module <debug_module>.
+Analyzing Verilog file "D:\Work_20xx\IT90_COMBAT\Work\BC\FPGA\ballistic_computer\combat\src\Modules\interrupt_controller.v" into library combat
+Parsing verilog file "D:\Work_20xx\IT90_COMBAT\Work\BC\FPGA\ballistic_computer\combat\src\/define.v" included at line 2.
+Parsing module <interrupt_controller>.
+Analyzing Verilog file "D:\Work_20xx\IT90_COMBAT\Work\BC\FPGA\ballistic_computer\combat\src\Modules\pwm_controller.v" into library combat
+Parsing verilog file "D:\Work_20xx\IT90_COMBAT\Work\BC\FPGA\ballistic_computer\combat\src\/define.v" included at line 1.
+Parsing module <pwm_controller>.
+
+=========================================================================
+*                            HDL Elaboration                            *
+=========================================================================
+
+Elaborating module <main>.
+
+Elaborating module <system_clk_rst>.
+
+Elaborating module <IBUFG>.
+
+Elaborating module <DCM_SP(CLKFX_MULTIPLY=4,CLKFX_DIVIDE=1,CLKIN_PERIOD=40.0,CLK_FEEDBACK="1X")>.
+
+Elaborating module <BUFG>.
+
+Elaborating module <spi_stm32_fpga_bridge>.
+
+Elaborating module <debug_module(ADR_WIDTH=6)>.
+
+Elaborating module <interrupt_controller(ADR_WIDTH=6,IRQ_LINES=4)>.
+
+Elaborating module <pwm_controller(ADR_WIDTH=6)>.
+
+Elaborating module <uart_full(R_A_L=6,W_TX=6,AE_TX=4)>.
+
+Elaborating module <uart_tx_fifo(B=8,STOP=2,N=16,W=6,AE_LEVEL=4)>.
+
+Elaborating module <fifo_fsm(B=8,W=6,AE_LEVEL=4)>.
+
+Elaborating module <uart_tx(B=8,STOP=2,N=16)>.
+
+Elaborating module <one_shoot_r>.
+
+Elaborating module <uart_rx_plus_ram(B=8,STOP=2,N=16,R_A_L=6)>.
+
+Elaborating module <uart_rx(B=8,STOP=2,N=16)>.
+
+=========================================================================
+*                           HDL Synthesis                               *
+=========================================================================
+
+Synthesizing Unit <main>.
+    Related source file is "D:\Work_20xx\IT90_COMBAT\Work\BC\FPGA\ballistic_computer\combat\src\main.v".
+INFO:Xst:3210 - "D:\Work_20xx\IT90_COMBAT\Work\BC\FPGA\ballistic_computer\combat\src\main.v" line 141: Output port <busy> of the instance <spi_bridge_inst> is unconnected or connected to loadless signal.
+INFO:Xst:3210 - "D:\Work_20xx\IT90_COMBAT\Work\BC\FPGA\ballistic_computer\combat\src\main.v" line 289: Output port <test_out> of the instance <debug_spi_inst> is unconnected or connected to loadless signal.
+    Found 1-bit register for signal <tick_100ms>.
+    Found 2-bit register for signal <ne_s<1:0>>.
+    Found 2-bit register for signal <noe_s<1:0>>.
+    Found 3-bit register for signal <nwe_s>.
+    Found 14-bit register for signal <soc_counter>.
+    Found 1-bit register for signal <soc_pulse>.
+    Found 7-bit register for signal <tick_100ms_counter>.
+    Found 7-bit adder for signal <tick_100ms_counter[6]_GND_1_o_add_2_OUT> created at line 83.
+    Found 14-bit adder for signal <soc_counter[13]_GND_1_o_add_32_OUT> created at line 220.
+    Found 1-bit 16-to-1 multiplexer for signal <tp2> created at line 49.
+    Found 1-bit 16-to-1 multiplexer for signal <tp3> created at line 50.
+    Found 1-bit 12-to-1 multiplexer for signal <tp4> created at line 51.
+    Found 16-bit 7-to-1 multiplexer for signal <_n0656> created at line 304.
+    Found 1-bit tristate buffer for signal <fsmc_data<15>> created at line 318
+    Found 1-bit tristate buffer for signal <fsmc_data<14>> created at line 318
+    Found 1-bit tristate buffer for signal <fsmc_data<13>> created at line 318
+    Found 1-bit tristate buffer for signal <fsmc_data<12>> created at line 318
+    Found 1-bit tristate buffer for signal <fsmc_data<11>> created at line 318
+    Found 1-bit tristate buffer for signal <fsmc_data<10>> created at line 318
+    Found 1-bit tristate buffer for signal <fsmc_data<9>> created at line 318
+    Found 1-bit tristate buffer for signal <fsmc_data<8>> created at line 318
+    Found 1-bit tristate buffer for signal <fsmc_data<7>> created at line 318
+    Found 1-bit tristate buffer for signal <fsmc_data<6>> created at line 318
+    Found 1-bit tristate buffer for signal <fsmc_data<5>> created at line 318
+    Found 1-bit tristate buffer for signal <fsmc_data<4>> created at line 318
+    Found 1-bit tristate buffer for signal <fsmc_data<3>> created at line 318
+    Found 1-bit tristate buffer for signal <fsmc_data<2>> created at line 318
+    Found 1-bit tristate buffer for signal <fsmc_data<1>> created at line 318
+    Found 1-bit tristate buffer for signal <fsmc_data<0>> created at line 318
+    Summary:
+	inferred   2 Adder/Subtractor(s).
+	inferred  30 D-type flip-flop(s).
+	inferred  18 Multiplexer(s).
+	inferred  16 Tristate(s).
+Unit <main> synthesized.
+
+Synthesizing Unit <system_clk_rst>.
+    Related source file is "D:\Work_20xx\IT90_COMBAT\Work\BC\FPGA\ballistic_computer\combat\src\system_clk_rst.v".
+    Found 8-bit register for signal <sync_reg>.
+    Found 17-bit register for signal <tick_cnt>.
+    Found 1-bit register for signal <tick_1khz>.
+    Found 17-bit adder for signal <tick_cnt[16]_GND_2_o_add_3_OUT> created at line 63.
+    Found 17-bit comparator greater for signal <n0003> created at line 59
+    Summary:
+	inferred   1 Adder/Subtractor(s).
+	inferred  26 D-type flip-flop(s).
+	inferred   1 Comparator(s).
+Unit <system_clk_rst> synthesized.
+
+Synthesizing Unit <spi_stm32_fpga_bridge>.
+    Related source file is "D:\Work_20xx\IT90_COMBAT\Work\BC\FPGA\ballistic_computer\combat\src\spi_stm32_fpga_bridge.v".
+    Found 2-bit register for signal <nss_s>.
+    Found 1-bit register for signal <mosi_s<0>>.
+    Found 6-bit register for signal <bit_cnt>.
+    Found 10-bit register for signal <addr>.
+    Found 16-bit register for signal <dout>.
+    Found 1-bit register for signal <wr_strobe>.
+    Found 1-bit register for signal <rd>.
+    Found 1-bit register for signal <rw_flag>.
+    Found 16-bit register for signal <shift_rx>.
+    Found 16-bit register for signal <shift_tx>.
+    Found 2-bit register for signal <sck_s>.
+    Found 6-bit adder for signal <bit_cnt[5]_GND_7_o_add_10_OUT> created at line 83.
+    Found 6-bit comparator greater for signal <GND_7_o_bit_cnt[5]_LessThan_24_o> created at line 115
+    Found 6-bit comparator lessequal for signal <n0061> created at line 128
+    Summary:
+	inferred   1 Adder/Subtractor(s).
+	inferred  72 D-type flip-flop(s).
+	inferred   2 Comparator(s).
+	inferred   7 Multiplexer(s).
+Unit <spi_stm32_fpga_bridge> synthesized.
+
+Synthesizing Unit <debug_module>.
+    Related source file is "D:\Work_20xx\IT90_COMBAT\Work\BC\FPGA\ballistic_computer\combat\src\Modules\debug_module.v".
+        ADR_WIDTH = 6
+    Found 16-bit register for signal <misc_reg>.
+    Found 16-bit register for signal <fb_reg>.
+    Summary:
+	inferred  32 D-type flip-flop(s).
+	inferred   3 Multiplexer(s).
+Unit <debug_module> synthesized.
+
+Synthesizing Unit <interrupt_controller>.
+    Related source file is "D:\Work_20xx\IT90_COMBAT\Work\BC\FPGA\ballistic_computer\combat\src\Modules\interrupt_controller.v".
+        ADR_WIDTH = 6
+        IRQ_LINES = 4
+    Found 4-bit register for signal <sync2_reg>.
+    Found 4-bit register for signal <sync3_reg>.
+    Found 4-bit register for signal <pending_reg>.
+    Found 4-bit register for signal <mask_reg>.
+    Found 4-bit register for signal <edge_sel_reg>.
+    Found 16-bit register for signal <ctrl_reg>.
+    Found 4-bit register for signal <sync1_reg>.
+    Summary:
+	inferred  40 D-type flip-flop(s).
+	inferred   9 Multiplexer(s).
+Unit <interrupt_controller> synthesized.
+
+Synthesizing Unit <pwm_controller>.
+    Related source file is "D:\Work_20xx\IT90_COMBAT\Work\BC\FPGA\ballistic_computer\combat\src\Modules\pwm_controller.v".
+        ADR_WIDTH = 6
+    Found 16-bit register for signal <period_reg>.
+    Found 16-bit register for signal <duty_reg>.
+    Found 16-bit register for signal <counter>.
+    Found 1-bit register for signal <pwm_out_reg>.
+    Found 16-bit register for signal <ctrl_reg>.
+    Found 17-bit subtractor for signal <GND_10_o_GND_10_o_sub_21_OUT> created at line 85.
+    Found 16-bit subtractor for signal <p_start> created at line 105.
+    Found 16-bit adder for signal <counter[15]_GND_10_o_add_22_OUT> created at line 88.
+    Found 16-bit adder for signal <p_end> created at line 106.
+    Found 32-bit comparator lessequal for signal <n0023> created at line 85
+    Found 16-bit comparator lessequal for signal <n0036> created at line 120
+    Found 16-bit comparator lessequal for signal <n0038> created at line 122
+    Found 16-bit comparator greater for signal <counter[15]_p_end[15]_LessThan_37_o> created at line 122
+    Summary:
+	inferred   4 Adder/Subtractor(s).
+	inferred  65 D-type flip-flop(s).
+	inferred   4 Comparator(s).
+	inferred   7 Multiplexer(s).
+Unit <pwm_controller> synthesized.
+
+Synthesizing Unit <uart_full>.
+    Related source file is "D:\Work_20xx\IT90_COMBAT\Work\BC\FPGA\ballistic_computer\combat\src\uart\uart_full.v".
+        BUS_W = 16
+        B = 8
+        STOP = 2
+        N = 16
+        R_A_L = 6
+        W_TX = 6
+        AE_TX = 4
+    Found 8-bit register for signal <reg_uart_ctrl>.
+    Found 17-bit register for signal <acc_uart_div>.
+    Found 16-bit register for signal <reg_uart_div>.
+    Found 17-bit adder for signal <n0054> created at line 98.
+    Summary:
+	inferred   1 Adder/Subtractor(s).
+	inferred  41 D-type flip-flop(s).
+	inferred  14 Multiplexer(s).
+Unit <uart_full> synthesized.
+
+Synthesizing Unit <uart_tx_fifo>.
+    Related source file is "D:\Work_20xx\IT90_COMBAT\Work\BC\FPGA\ballistic_computer\combat\src\uart\uart_tx_plus_fifo.v".
+        B = 8
+        STOP = 2
+        N = 16
+        W = 6
+        AE_LEVEL = 4
+    Found 1-bit register for signal <interrupt_int>.
+    Summary:
+	inferred   1 D-type flip-flop(s).
+Unit <uart_tx_fifo> synthesized.
+
+Synthesizing Unit <fifo_fsm>.
+    Related source file is "D:\Work_20xx\IT90_COMBAT\Work\BC\FPGA\ballistic_computer\combat\src\uart\fifo_fsm.v".
+        B = 8
+        W = 6
+        AE_LEVEL = 4
+    Found 64x8-bit dual-port RAM <Mram_array_reg> for signal <array_reg>.
+    Found 1-bit register for signal <empty_reg>.
+    Found 6-bit register for signal <r_ptr_reg>.
+    Found 6-bit register for signal <w_ptr_reg>.
+    Found 1-bit register for signal <full_reg>.
+    Found 6-bit subtractor for signal <ptr_diff> created at line 35.
+    Found 6-bit adder for signal <w_ptr_succ> created at line 71.
+    Found 6-bit adder for signal <r_ptr_succ> created at line 72.
+    Found 7-bit comparator lessequal for signal <n0003> created at line 41
+    Found 6-bit comparator not equal for signal <r_ptr_succ[5]_w_ptr_reg[5]_equal_12_o> created at line 85
+    Found 6-bit comparator not equal for signal <w_ptr_succ[5]_r_ptr_reg[5]_equal_14_o> created at line 92
+    Summary:
+	inferred   1 RAM(s).
+	inferred   3 Adder/Subtractor(s).
+	inferred  14 D-type flip-flop(s).
+	inferred   3 Comparator(s).
+	inferred   2 Multiplexer(s).
+Unit <fifo_fsm> synthesized.
+
+Synthesizing Unit <uart_tx>.
+    Related source file is "D:\Work_20xx\IT90_COMBAT\Work\BC\FPGA\ballistic_computer\combat\src\uart\uart_tx.v".
+        B = 8
+        STOP = 2
+        N = 16
+    Found 1-bit register for signal <tx_reg>.
+    Found 6-bit register for signal <s_reg>.
+    Found 4-bit register for signal <n_reg>.
+    Found 8-bit register for signal <b_reg>.
+    Found 3-bit register for signal <state_reg>.
+    Found 1-bit register for signal <parity_reg>.
+    Found finite state machine <FSM_0> for signal <state_reg>.
+    -----------------------------------------------------------------------
+    | States             | 6                                              |
+    | Transitions        | 17                                             |
+    | Inputs             | 6                                              |
+    | Outputs            | 5                                              |
+    | Clock              | clk (rising_edge)                              |
+    | Reset              | rst (positive)                                 |
+    | Reset type         | asynchronous                                   |
+    | Reset State        | 000                                            |
+    | Encoding           | auto                                           |
+    | Implementation     | LUT                                            |
+    -----------------------------------------------------------------------
+    Found 4-bit adder for signal <n_reg[3]_GND_15_o_add_20_OUT> created at line 109.
+    Found 6-bit adder for signal <s_reg[5]_GND_15_o_add_33_OUT> created at line 124.
+    Summary:
+	inferred   2 Adder/Subtractor(s).
+	inferred  20 D-type flip-flop(s).
+	inferred  13 Multiplexer(s).
+	inferred   1 Finite State Machine(s).
+Unit <uart_tx> synthesized.
+
+Synthesizing Unit <one_shoot_r>.
+    Related source file is "D:\Work_20xx\IT90_COMBAT\Work\BC\FPGA\ballistic_computer\combat\src\uart\one_shoot_r.v".
+    Found 1-bit register for signal <din_delay1>.
+    Found 1-bit register for signal <dout>.
+    Found 1-bit register for signal <din_delay>.
+    Summary:
+	inferred   3 D-type flip-flop(s).
+Unit <one_shoot_r> synthesized.
+
+Synthesizing Unit <uart_rx_plus_ram>.
+    Related source file is "D:\Work_20xx\IT90_COMBAT\Work\BC\FPGA\ballistic_computer\combat\src\uart\uart_rx_plus_ram.v".
+        B = 8
+        STOP = 2
+        N = 16
+        TIME_OUT_LIMIT = 2000
+        R_A_L = 6
+    Found 64x8-bit dual-port RAM <Mram_array_reg> for signal <array_reg>.
+    Found 6-bit register for signal <reg_uart_nbyte_rx>.
+    Found 6-bit register for signal <reg_uart_read_ptr>.
+    Found 6-bit register for signal <write_ptr_reg>.
+    Found 3-bit register for signal <state_reg>.
+    Found 8-bit register for signal <xor_reg>.
+    Found 8-bit register for signal <reg_uart_start_rx>.
+    Found 11-bit register for signal <cnt_timeout>.
+    Found 1-bit register for signal <interrupt_int>.
+    Found finite state machine <FSM_1> for signal <state_reg>.
+    -----------------------------------------------------------------------
+    | States             | 7                                              |
+    | Transitions        | 14                                             |
+    | Inputs             | 4                                              |
+    | Outputs            | 3                                              |
+    | Clock              | clk (rising_edge)                              |
+    | Reset              | rst (positive)                                 |
+    | Reset type         | asynchronous                                   |
+    | Reset State        | 000                                            |
+    | Encoding           | auto                                           |
+    | Implementation     | LUT                                            |
+    -----------------------------------------------------------------------
+    Found 11-bit subtractor for signal <cnt_timeout[10]_GND_18_o_sub_9_OUT> created at line 99.
+    Found 6-bit adder for signal <write_ptr_reg[5]_GND_18_o_add_29_OUT> created at line 186.
+    Found 8-bit comparator equal for signal <data_from_rx[7]_reg_uart_start_rx[7]_equal_22_o> created at line 165
+    Found 6-bit comparator equal for signal <write_ptr_reg[5]_reg_uart_nbyte_rx[5]_equal_31_o> created at line 195
+    Found 8-bit comparator equal for signal <data_from_rx[7]_xor_reg[7]_equal_33_o> created at line 203
+    Summary:
+	inferred   1 RAM(s).
+	inferred   2 Adder/Subtractor(s).
+	inferred  46 D-type flip-flop(s).
+	inferred   3 Comparator(s).
+	inferred   8 Multiplexer(s).
+	inferred   1 Finite State Machine(s).
+Unit <uart_rx_plus_ram> synthesized.
+
+Synthesizing Unit <uart_rx>.
+    Related source file is "D:\Work_20xx\IT90_COMBAT\Work\BC\FPGA\ballistic_computer\combat\src\uart\uart_rx.v".
+        B = 8
+        STOP = 2
+        N = 16
+    Found 1-bit register for signal <rx>.
+    Found 1-bit register for signal <rx_in_delay>.
+    Found 3-bit register for signal <state_reg>.
+    Found 5-bit register for signal <s_reg>.
+    Found 4-bit register for signal <n_reg>.
+    Found 8-bit register for signal <b_reg>.
+    Found finite state machine <FSM_2> for signal <state_reg>.
+    -----------------------------------------------------------------------
+    | States             | 6                                              |
+    | Transitions        | 22                                             |
+    | Inputs             | 9                                              |
+    | Outputs            | 4                                              |
+    | Clock              | clk (rising_edge)                              |
+    | Reset              | rst (positive)                                 |
+    | Reset type         | asynchronous                                   |
+    | Reset State        | 000                                            |
+    | Encoding           | auto                                           |
+    | Implementation     | LUT                                            |
+    -----------------------------------------------------------------------
+    Found 4-bit adder for signal <n_reg[3]_GND_19_o_add_20_OUT> created at line 103.
+    Found 5-bit adder for signal <s_reg[4]_GND_19_o_add_40_OUT> created at line 127.
+    Found 1-bit comparator equal for signal <rx_b_reg[7]_equal_35_o> created at line 116
+    Found 1-bit comparator equal for signal <rx_b_reg[7]_equal_38_o> created at line 121
+    Summary:
+	inferred   2 Adder/Subtractor(s).
+	inferred  19 D-type flip-flop(s).
+	inferred   2 Comparator(s).
+	inferred   7 Multiplexer(s).
+	inferred   1 Finite State Machine(s).
+Unit <uart_rx> synthesized.
+
+=========================================================================
+HDL Synthesis Report
+
+Macro Statistics
+# RAMs                                                 : 4
+ 64x8-bit dual-port RAM                                : 4
+# Adders/Subtractors                                   : 28
+ 11-bit subtractor                                     : 2
+ 14-bit adder                                          : 1
+ 16-bit adder                                          : 2
+ 16-bit subtractor                                     : 1
+ 17-bit adder                                          : 3
+ 17-bit subtractor                                     : 1
+ 4-bit adder                                           : 4
+ 5-bit adder                                           : 2
+ 6-bit adder                                           : 9
+ 6-bit subtractor                                      : 2
+ 7-bit adder                                           : 1
+# Registers                                            : 99
+ 1-bit register                                        : 36
+ 10-bit register                                       : 1
+ 11-bit register                                       : 2
+ 14-bit register                                       : 1
+ 16-bit register                                       : 14
+ 17-bit register                                       : 3
+ 2-bit register                                        : 4
+ 3-bit register                                        : 1
+ 4-bit register                                        : 10
+ 5-bit register                                        : 2
+ 6-bit register                                        : 13
+ 7-bit register                                        : 1
+ 8-bit register                                        : 11
+# Comparators                                          : 23
+ 1-bit comparator equal                                : 4
+ 16-bit comparator greater                             : 1
+ 16-bit comparator lessequal                           : 2
+ 17-bit comparator greater                             : 1
+ 32-bit comparator lessequal                           : 1
+ 6-bit comparator equal                                : 2
+ 6-bit comparator greater                              : 1
+ 6-bit comparator lessequal                            : 1
+ 6-bit comparator not equal                            : 4
+ 7-bit comparator lessequal                            : 2
+ 8-bit comparator equal                                : 4
+# Multiplexers                                         : 135
+ 1-bit 12-to-1 multiplexer                             : 1
+ 1-bit 16-to-1 multiplexer                             : 2
+ 1-bit 2-to-1 multiplexer                              : 61
+ 11-bit 2-to-1 multiplexer                             : 2
+ 16-bit 2-to-1 multiplexer                             : 25
+ 16-bit 7-to-1 multiplexer                             : 1
+ 32-bit 2-to-1 multiplexer                             : 4
+ 4-bit 2-to-1 multiplexer                              : 5
+ 5-bit 2-to-1 multiplexer                              : 12
+ 6-bit 2-to-1 multiplexer                              : 14
+ 8-bit 2-to-1 multiplexer                              : 8
+# Tristates                                            : 16
+ 1-bit tristate buffer                                 : 16
+# FSMs                                                 : 6
+# Xors                                                 : 10
+ 1-bit xor8                                            : 8
+ 8-bit xor2                                            : 2
+
+=========================================================================
+
+=========================================================================
+*                       Advanced HDL Synthesis                          *
+=========================================================================
+
+WARNING:Xst:2677 - Node <shift_rx_15> of sequential type is unconnected in block <spi_bridge_inst>.
+
+Synthesizing (advanced) Unit <fifo_fsm>.
+The following registers are absorbed into counter <r_ptr_reg>: 1 register on signal <r_ptr_reg>.
+The following registers are absorbed into counter <w_ptr_reg>: 1 register on signal <w_ptr_reg>.
+INFO:Xst:3218 - HDL ADVISOR - The RAM <Mram_array_reg> will be implemented on LUTs either because you have described an asynchronous read or because of currently unsupported block RAM features. If you have described an asynchronous read, making it synchronous would allow you to take advantage of available block RAM resources, for optimized device usage and improved timings. Please refer to your documentation for coding guidelines.
+    -----------------------------------------------------------------------
+    | ram_type           | Distributed                         |          |
+    -----------------------------------------------------------------------
+    | Port A                                                              |
+    |     aspect ratio   | 64-word x 8-bit                     |          |
+    |     clkA           | connected to signal <clk>           | rise     |
+    |     weA            | connected to signal <wr_en>         | high     |
+    |     addrA          | connected to signal <w_ptr_reg>     |          |
+    |     diA            | connected to signal <w_data>        |          |
+    -----------------------------------------------------------------------
+    | Port B                                                              |
+    |     aspect ratio   | 64-word x 8-bit                     |          |
+    |     addrB          | connected to signal <r_ptr_reg>     |          |
+    |     doB            | connected to internal node          |          |
+    -----------------------------------------------------------------------
+Unit <fifo_fsm> synthesized (advanced).
+
+Synthesizing (advanced) Unit <main>.
+The following registers are absorbed into counter <tick_100ms_counter>: 1 register on signal <tick_100ms_counter>.
+The following registers are absorbed into counter <soc_counter>: 1 register on signal <soc_counter>.
+Unit <main> synthesized (advanced).
+
+Synthesizing (advanced) Unit <spi_stm32_fpga_bridge>.
+The following registers are absorbed into counter <bit_cnt>: 1 register on signal <bit_cnt>.
+Unit <spi_stm32_fpga_bridge> synthesized (advanced).
+
+Synthesizing (advanced) Unit <system_clk_rst>.
+The following registers are absorbed into counter <tick_cnt>: 1 register on signal <tick_cnt>.
+Unit <system_clk_rst> synthesized (advanced).
+
+Synthesizing (advanced) Unit <uart_rx>.
+The following registers are absorbed into counter <n_reg>: 1 register on signal <n_reg>.
+Unit <uart_rx> synthesized (advanced).
+
+Synthesizing (advanced) Unit <uart_rx_plus_ram>.
+The following registers are absorbed into counter <write_ptr_reg>: 1 register on signal <write_ptr_reg>.
+The following registers are absorbed into counter <cnt_timeout>: 1 register on signal <cnt_timeout>.
+INFO:Xst:3218 - HDL ADVISOR - The RAM <Mram_array_reg> will be implemented on LUTs either because you have described an asynchronous read or because of currently unsupported block RAM features. If you have described an asynchronous read, making it synchronous would allow you to take advantage of available block RAM resources, for optimized device usage and improved timings. Please refer to your documentation for coding guidelines.
+    -----------------------------------------------------------------------
+    | ram_type           | Distributed                         |          |
+    -----------------------------------------------------------------------
+    | Port A                                                              |
+    |     aspect ratio   | 64-word x 8-bit                     |          |
+    |     clkA           | connected to signal <clk>           | rise     |
+    |     weA            | connected to signal <write_fsm>     | high     |
+    |     addrA          | connected to signal <write_ptr_reg> |          |
+    |     diA            | connected to signal <data_from_rx>  |          |
+    -----------------------------------------------------------------------
+    | Port B                                                              |
+    |     aspect ratio   | 64-word x 8-bit                     |          |
+    |     addrB          | connected to signal <reg_uart_read_ptr> |          |
+    |     doB            | connected to internal node          |          |
+    -----------------------------------------------------------------------
+Unit <uart_rx_plus_ram> synthesized (advanced).
+
+Synthesizing (advanced) Unit <uart_tx>.
+The following registers are absorbed into counter <n_reg>: 1 register on signal <n_reg>.
+Unit <uart_tx> synthesized (advanced).
+WARNING:Xst:2677 - Node <shift_rx_15> of sequential type is unconnected in block <spi_stm32_fpga_bridge>.
+
+=========================================================================
+Advanced HDL Synthesis Report
+
+Macro Statistics
+# RAMs                                                 : 4
+ 64x8-bit dual-port distributed RAM                    : 4
+# Adders/Subtractors                                   : 16
+ 16-bit adder                                          : 2
+ 16-bit subtractor                                     : 1
+ 17-bit adder                                          : 2
+ 17-bit subtractor                                     : 1
+ 5-bit adder                                           : 2
+ 6-bit adder                                           : 6
+ 6-bit subtractor                                      : 2
+# Counters                                             : 16
+ 11-bit down counter                                   : 2
+ 14-bit up counter                                     : 1
+ 17-bit up counter                                     : 1
+ 4-bit up counter                                      : 4
+ 6-bit up counter                                      : 7
+ 7-bit up counter                                      : 1
+# Registers                                            : 472
+ Flip-Flops                                            : 472
+# Comparators                                          : 23
+ 1-bit comparator equal                                : 4
+ 16-bit comparator greater                             : 1
+ 16-bit comparator lessequal                           : 2
+ 17-bit comparator greater                             : 1
+ 32-bit comparator lessequal                           : 1
+ 6-bit comparator equal                                : 2
+ 6-bit comparator greater                              : 1
+ 6-bit comparator lessequal                            : 1
+ 6-bit comparator not equal                            : 4
+ 7-bit comparator lessequal                            : 2
+ 8-bit comparator equal                                : 4
+# Multiplexers                                         : 127
+ 1-bit 12-to-1 multiplexer                             : 1
+ 1-bit 16-to-1 multiplexer                             : 2
+ 1-bit 2-to-1 multiplexer                              : 61
+ 16-bit 2-to-1 multiplexer                             : 25
+ 16-bit 7-to-1 multiplexer                             : 1
+ 32-bit 2-to-1 multiplexer                             : 4
+ 4-bit 2-to-1 multiplexer                              : 1
+ 5-bit 2-to-1 multiplexer                              : 12
+ 6-bit 2-to-1 multiplexer                              : 12
+ 8-bit 2-to-1 multiplexer                              : 8
+# FSMs                                                 : 6
+# Xors                                                 : 10
+ 1-bit xor8                                            : 8
+ 8-bit xor2                                            : 2
+
+=========================================================================
+
+=========================================================================
+*                         Low Level Synthesis                           *
+=========================================================================
+Analyzing FSM <MFsm> for best encoding.
+Optimizing FSM <uart_pspm_inst/uart_tx_fifo_inst/uart_tx_inst/FSM_0> on signal <state_reg[1:3]> with user encoding.
+Optimizing FSM <uart_mpos_inst/uart_tx_fifo_inst/uart_tx_inst/FSM_0> on signal <state_reg[1:3]> with user encoding.
+-------------------
+ State | Encoding
+-------------------
+ 000   | 000
+ 001   | 001
+ 010   | 010
+ 011   | 011
+ 100   | 100
+ 101   | 101
+-------------------
+Analyzing FSM <MFsm> for best encoding.
+Optimizing FSM <uart_pspm_inst/uart_rx_fsm_inst/FSM_1> on signal <state_reg[1:3]> with user encoding.
+Optimizing FSM <uart_mpos_inst/uart_rx_fsm_inst/FSM_1> on signal <state_reg[1:3]> with user encoding.
+-------------------
+ State | Encoding
+-------------------
+ 000   | 000
+ 001   | 001
+ 010   | 010
+ 011   | 011
+ 100   | 100
+ 101   | 101
+ 110   | 110
+-------------------
+Analyzing FSM <MFsm> for best encoding.
+Optimizing FSM <uart_pspm_inst/uart_rx_fsm_inst/uart_rx_inst/FSM_2> on signal <state_reg[1:3]> with user encoding.
+Optimizing FSM <uart_mpos_inst/uart_rx_fsm_inst/uart_rx_inst/FSM_2> on signal <state_reg[1:3]> with user encoding.
+-------------------
+ State | Encoding
+-------------------
+ 000   | 000
+ 001   | 001
+ 010   | 010
+ 011   | 011
+ 100   | 100
+ 101   | 101
+-------------------
+
+Optimizing unit <main> ...
+
+Optimizing unit <system_clk_rst> ...
+
+Optimizing unit <spi_stm32_fpga_bridge> ...
+
+Optimizing unit <uart_tx_fifo> ...
+
+Optimizing unit <fifo_fsm> ...
+
+Optimizing unit <uart_tx> ...
+
+Optimizing unit <uart_rx_plus_ram> ...
+
+Optimizing unit <uart_rx> ...
+
+Optimizing unit <debug_module> ...
+
+Optimizing unit <interrupt_controller> ...
+
+Optimizing unit <pwm_controller> ...
+WARNING:Xst:1710 - FF/Latch <uart_pspm_inst/uart_tx_fifo_inst/uart_tx_inst/n_reg_3> (without init value) has a constant value of 0 in block <main>. This FF/Latch will be trimmed during the optimization process.
+WARNING:Xst:1710 - FF/Latch <uart_pspm_inst/uart_tx_fifo_inst/uart_tx_inst/s_reg_5> (without init value) has a constant value of 0 in block <main>. This FF/Latch will be trimmed during the optimization process.
+WARNING:Xst:1710 - FF/Latch <uart_mpos_inst/uart_tx_fifo_inst/uart_tx_inst/n_reg_3> (without init value) has a constant value of 0 in block <main>. This FF/Latch will be trimmed during the optimization process.
+WARNING:Xst:1710 - FF/Latch <uart_mpos_inst/uart_tx_fifo_inst/uart_tx_inst/s_reg_5> (without init value) has a constant value of 0 in block <main>. This FF/Latch will be trimmed during the optimization process.
+WARNING:Xst:1710 - FF/Latch <uart_pspm_inst/uart_rx_fsm_inst/uart_rx_inst/n_reg_3> (without init value) has a constant value of 0 in block <main>. This FF/Latch will be trimmed during the optimization process.
+WARNING:Xst:1710 - FF/Latch <uart_mpos_inst/uart_rx_fsm_inst/uart_rx_inst/n_reg_3> (without init value) has a constant value of 0 in block <main>. This FF/Latch will be trimmed during the optimization process.
+INFO:Xst:2261 - The FF/Latch <soc_counter_0> in Unit <main> is equivalent to the following FF/Latch, which will be removed : <sys_inst/tick_cnt_0> 
+INFO:Xst:2261 - The FF/Latch <soc_counter_1> in Unit <main> is equivalent to the following FF/Latch, which will be removed : <sys_inst/tick_cnt_1> 
+INFO:Xst:2261 - The FF/Latch <soc_counter_2> in Unit <main> is equivalent to the following FF/Latch, which will be removed : <sys_inst/tick_cnt_2> 
+INFO:Xst:2261 - The FF/Latch <soc_counter_3> in Unit <main> is equivalent to the following FF/Latch, which will be removed : <sys_inst/tick_cnt_3> 
+
+Mapping all equations...
+Building and optimizing final netlist ...
+Found area constraint ratio of 100 (+ 5) on block main, actual ratio is 19.
+
+Final Macro Processing ...
+
+Processing Unit <main> :
+INFO:Xst:741 - HDL ADVISOR - A 8-bit shift register was found for signal <sys_inst/sync_reg_7> and currently occupies 8 logic cells (4 slices). Removing the set/reset logic would take advantage of SRL32 (and derived) primitives and reduce this to 1 logic cells (1 slices). Evaluate if the set/reset can be removed for this simple shift register. The majority of simple pipeline structures do not need to be set/reset operationally.
+Unit <main> processed.
+
+=========================================================================
+Final Register Report
+
+Macro Statistics
+# Registers                                            : 598
+ Flip-Flops                                            : 598
+
+=========================================================================
+
+=========================================================================
+*                           Partition Report                            *
+=========================================================================
+
+Partition Implementation Status
+-------------------------------
+
+  No Partitions were found in this design.
+
+-------------------------------
+
+=========================================================================
+*                            Design Summary                             *
+=========================================================================
+
+Top Level Output File Name         : main.ngc
+
+Primitive and Black Box Usage:
+------------------------------
+# BELS                             : 1120
+#      GND                         : 1
+#      INV                         : 29
+#      LUT1                        : 45
+#      LUT2                        : 124
+#      LUT3                        : 106
+#      LUT4                        : 158
+#      LUT5                        : 120
+#      LUT6                        : 182
+#      MUXCY                       : 186
+#      MUXF7                       : 9
+#      MUXF8                       : 2
+#      VCC                         : 1
+#      XORCY                       : 157
+# FlipFlops/Latches                : 598
+#      FDC                         : 64
+#      FDCE                        : 222
+#      FDP                         : 12
+#      FDPE                        : 16
+#      FDR                         : 68
+#      FDRE                        : 202
+#      FDS                         : 9
+#      FDSE                        : 5
+# RAMS                             : 16
+#      RAM64M                      : 8
+#      RAM64X1D                    : 8
+# Clock Buffers                    : 2
+#      BUFG                        : 2
+# IO Buffers                       : 58
+#      IBUF                        : 23
+#      IBUFG                       : 1
+#      IOBUF                       : 16
+#      OBUF                        : 18
+# DCMs                             : 1
+#      DCM_SP                      : 1
+
+Device utilization summary:
+---------------------------
+
+Selected Device : 6slx9tqg144-2 
+
+
+Slice Logic Utilization: 
+ Number of Slice Registers:             598  out of  11440     5%  
+ Number of Slice LUTs:                  812  out of   5720    14%  
+    Number used as Logic:               764  out of   5720    13%  
+    Number used as Memory:               48  out of   1440     3%  
+       Number used as RAM:               48
+
+Slice Logic Distribution: 
+ Number of LUT Flip Flop pairs used:   1088
+   Number with an unused Flip Flop:     490  out of   1088    45%  
+   Number with an unused LUT:           276  out of   1088    25%  
+   Number of fully used LUT-FF pairs:   322  out of   1088    29%  
+   Number of unique control sets:        68
+
+IO Utilization: 
+ Number of IOs:                          58
+ Number of bonded IOBs:                  58  out of    102    56%  
+
+Specific Feature Utilization:
+ Number of BUFG/BUFGCTRLs:                2  out of     16    12%  
+
+---------------------------
+Partition Resource Summary:
+---------------------------
+
+  No Partitions were found in this design.
+
+---------------------------
+
+
+=========================================================================
+Timing Report
+
+NOTE: THESE TIMING NUMBERS ARE ONLY A SYNTHESIS ESTIMATE.
+      FOR ACCURATE TIMING INFORMATION PLEASE REFER TO THE TRACE REPORT
+      GENERATED AFTER PLACE-and-ROUTE.
+
+Clock Information:
+------------------
+-----------------------------------+------------------------+-------+
+Clock Signal                       | Clock buffer(FF name)  | Load  |
+-----------------------------------+------------------------+-------+
+clk_25mHz                          | DCM_SP:CLKFX           | 614   |
+-----------------------------------+------------------------+-------+
+
+Asynchronous Control Signals Information:
+----------------------------------------
+No asynchronous control signals found in this design
+
+Timing Summary:
+---------------
+Speed Grade: -2
+
+   Minimum period: 28.716ns (Maximum Frequency: 34.824MHz)
+   Minimum input arrival time before clock: 8.109ns
+   Maximum output required time after clock: 10.605ns
+   Maximum combinational path delay: 12.595ns
+
+Timing Details:
+---------------
+All values displayed in nanoseconds (ns)
+
+=========================================================================
+Timing constraint: Default period analysis for Clock 'clk_25mHz'
+  Clock period: 28.716ns (frequency: 34.824MHz)
+  Total number of paths / destination ports: 15303 / 1610
+-------------------------------------------------------------------------
+Delay:               7.179ns (Levels of Logic = 5)
+  Source:            ne_s_1 (FF)
+  Destination:       uart_pspm_inst/uart_tx_fifo_inst/fifo_fsm_inst/full_reg (FF)
+  Source Clock:      clk_25mHz rising 4.0X
+  Destination Clock: clk_25mHz rising 4.0X
+
+  Data Path: ne_s_1 to uart_pspm_inst/uart_tx_fifo_inst/fifo_fsm_inst/full_reg
+                                Gate     Net
+    Cell:in->out      fanout   Delay   Delay  Logical Name (Net Name)
+    ----------------------------------------  ------------
+     FDS:C->Q              7   0.525   0.910  ne_s_1 (ne_s_1)
+     LUT3:I2->O            7   0.254   0.910  fsmc_wr1 (fsmc_wr)
+     LUT5:I4->O            7   0.254   0.910  GND_1_o_GND_1_o_equal_24_o2 (GND_1_o_GND_1_o_equal_24_o_mmx_out)
+     LUT5:I4->O            5   0.254   0.841  uart_mpos_inst/Mmux_wr_uart_fifo_tx11 (uart_mpos_inst/wr_uart_fifo_tx)
+     LUT4:I3->O            2   0.254   0.834  uart_mpos_inst/uart_tx_fifo_inst/fifo_fsm_inst/_n0069_inv21 (uart_mpos_inst/uart_tx_fifo_inst/fifo_fsm_inst/_n0069_inv2)
+     LUT6:I4->O            1   0.250   0.681  uart_mpos_inst/uart_tx_fifo_inst/fifo_fsm_inst/_n0103_inv3 (uart_mpos_inst/uart_tx_fifo_inst/fifo_fsm_inst/_n0103_inv)
+     FDCE:CE                   0.302          uart_mpos_inst/uart_tx_fifo_inst/fifo_fsm_inst/full_reg
+    ----------------------------------------
+    Total                      7.179ns (2.093ns logic, 5.086ns route)
+                                       (29.2% logic, 70.8% route)
+
+=========================================================================
+Timing constraint: Default OFFSET IN BEFORE for Clock 'clk_25mHz'
+  Total number of paths / destination ports: 2640 / 454
+-------------------------------------------------------------------------
+Offset:              8.109ns (Levels of Logic = 5)
+  Source:            fsmc_addr<6> (PAD)
+  Destination:       uart_mpos_inst/uart_tx_fifo_inst/fifo_fsm_inst/full_reg (FF)
+  Destination Clock: clk_25mHz rising 4.0X
+
+  Data Path: fsmc_addr<6> to uart_mpos_inst/uart_tx_fifo_inst/fifo_fsm_inst/full_reg
+                                Gate     Net
+    Cell:in->out      fanout   Delay   Delay  Logical Name (Net Name)
+    ----------------------------------------  ------------
+     IBUF:I->O            47   1.328   2.201  fsmc_addr_6_IBUF (fsmc_addr_6_IBUF)
+     LUT5:I0->O            7   0.254   0.910  GND_1_o_GND_1_o_equal_24_o2 (GND_1_o_GND_1_o_equal_24_o_mmx_out)
+     LUT5:I4->O            5   0.254   0.841  uart_mpos_inst/Mmux_wr_uart_fifo_tx11 (uart_mpos_inst/wr_uart_fifo_tx)
+     LUT4:I3->O            2   0.254   0.834  uart_mpos_inst/uart_tx_fifo_inst/fifo_fsm_inst/_n0069_inv21 (uart_mpos_inst/uart_tx_fifo_inst/fifo_fsm_inst/_n0069_inv2)
+     LUT6:I4->O            1   0.250   0.681  uart_mpos_inst/uart_tx_fifo_inst/fifo_fsm_inst/_n0103_inv3 (uart_mpos_inst/uart_tx_fifo_inst/fifo_fsm_inst/_n0103_inv)
+     FDCE:CE                   0.302          uart_mpos_inst/uart_tx_fifo_inst/fifo_fsm_inst/full_reg
+    ----------------------------------------
+    Total                      8.109ns (2.642ns logic, 5.467ns route)
+                                       (32.6% logic, 67.4% route)
+
+=========================================================================
+Timing constraint: Default OFFSET OUT AFTER for Clock 'clk_25mHz'
+  Total number of paths / destination ports: 488 / 28
+-------------------------------------------------------------------------
+Offset:              10.605ns (Levels of Logic = 6)
+  Source:            ne_s_1 (FF)
+  Destination:       fsmc_data<3> (PAD)
+  Source Clock:      clk_25mHz rising 4.0X
+
+  Data Path: ne_s_1 to fsmc_data<3>
+                                Gate     Net
+    Cell:in->out      fanout   Delay   Delay  Logical Name (Net Name)
+    ----------------------------------------  ------------
+     FDS:C->Q              7   0.525   1.018  ne_s_1 (ne_s_1)
+     LUT6:I4->O            6   0.250   1.306  GND_1_o_GND_1_o_equal_26_o1 (GND_1_o_GND_1_o_equal_26_o_mmx_out)
+     LUT5:I0->O            8   0.254   1.220  uart_pspm_inst/Mmux_rd_uart_read_ram11 (uart_pspm_inst/rd_uart_read_ram)
+     LUT5:I1->O            1   0.254   0.910  Mmux_fsmc_mux2410_SW0 (N134)
+     LUT5:I2->O            1   0.235   0.790  Mmux_fsmc_mux2410 (Mmux_fsmc_mux249)
+     LUT6:I4->O            1   0.250   0.681  Mmux_fsmc_mux2413 (fsmc_mux<3>)
+     IOBUF:I->IO               2.912          fsmc_data_3_IOBUF (fsmc_data<3>)
+    ----------------------------------------
+    Total                     10.605ns (4.680ns logic, 5.925ns route)
+                                       (44.1% logic, 55.9% route)
+
+=========================================================================
+Timing constraint: Default path analysis
+  Total number of paths / destination ports: 1044 / 24
+-------------------------------------------------------------------------
+Delay:               12.595ns (Levels of Logic = 7)
+  Source:            fsmc_addr<6> (PAD)
+  Destination:       fsmc_data<3> (PAD)
+
+  Data Path: fsmc_addr<6> to fsmc_data<3>
+                                Gate     Net
+    Cell:in->out      fanout   Delay   Delay  Logical Name (Net Name)
+    ----------------------------------------  ------------
+     IBUF:I->O            47   1.328   2.201  fsmc_addr_6_IBUF (fsmc_addr_6_IBUF)
+     LUT6:I1->O            6   0.254   1.306  GND_1_o_GND_1_o_equal_26_o1 (GND_1_o_GND_1_o_equal_26_o_mmx_out)
+     LUT5:I0->O            8   0.254   1.220  uart_pspm_inst/Mmux_rd_uart_read_ram11 (uart_pspm_inst/rd_uart_read_ram)
+     LUT5:I1->O            1   0.254   0.910  Mmux_fsmc_mux2410_SW0 (N134)
+     LUT5:I2->O            1   0.235   0.790  Mmux_fsmc_mux2410 (Mmux_fsmc_mux249)
+     LUT6:I4->O            1   0.250   0.681  Mmux_fsmc_mux2413 (fsmc_mux<3>)
+     IOBUF:I->IO               2.912          fsmc_data_3_IOBUF (fsmc_data<3>)
+    ----------------------------------------
+    Total                     12.595ns (5.487ns logic, 7.108ns route)
+                                       (43.6% logic, 56.4% route)
+
+=========================================================================
+
+Cross Clock Domains Report:
+--------------------------
+
+Clock to Setup on destination clock clk_25mHz
+---------------+---------+---------+---------+---------+
+               | Src:Rise| Src:Fall| Src:Rise| Src:Fall|
+Source Clock   |Dest:Rise|Dest:Rise|Dest:Fall|Dest:Fall|
+---------------+---------+---------+---------+---------+
+clk_25mHz      |    7.179|         |         |         |
+---------------+---------+---------+---------+---------+
+
+=========================================================================
+
+
+Total REAL time to Xst completion: 5.00 secs
+Total CPU time to Xst completion: 5.72 secs
+ 
+--> 
+
+Total memory usage is 4473460 kilobytes
+
+Number of errors   :    0 (   0 filtered)
+Number of warnings :    8 (   0 filtered)
+Number of infos    :    9 (   0 filtered)
+
