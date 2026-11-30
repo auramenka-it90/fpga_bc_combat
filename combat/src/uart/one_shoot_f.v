@@ -1,3 +1,11 @@
+// =========================================================================
+// MODULE: one_shoot_f
+
+//  Generates a single clock-period pulse on the falling edge of din."
+//
+//  Target: Xilinx Spartan-6 (XC6SLX9) / ISE 14.7 / XST
+//  All comments in pure ASCII English.
+// =========================================================================
 `timescale 1ns / 1ps
 
 // 1 period clk pulse from falling edge of din

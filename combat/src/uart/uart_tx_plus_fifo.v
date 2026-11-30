@@ -1,3 +1,12 @@
+// =========================================================================
+// MODULE: uart_tx_plus_fifo
+
+//  TX FIFO (fifo_fsm) plus uart_tx wrapper: auto-starts transmission when
+//  data is present and reports Empty / Almost-Empty status to the CPU side."
+//
+//  Target: Xilinx Spartan-6 (XC6SLX9) / ISE 14.7 / XST
+//  All comments in pure ASCII English.
+// =========================================================================
 `timescale 1ns / 1ps
 
 module uart_tx_fifo #(
@@ -5,7 +14,7 @@ module uart_tx_fifo #(
     parameter STOP     = 2,     
     parameter N        = 16,    
     parameter W        = 4,     
-    parameter AE_LEVEL = 4  // Порог Almost Empty
+    parameter AE_LEVEL = 4  // Almost Empty threshold
 )(
     input  wire         clk,
     input  wire         rst, 
@@ -55,7 +64,7 @@ module uart_tx_fifo #(
         .rst        (rst),
         .ena_parity (ena_parity),
         .odd0_even1 (odd0_even1),
-        .start      (~empty_int), // Старт, если FIFO не пустое
+        .start      (~empty_int), // start TX while FIFO is not empty
         .tick       (tick),
         .din        (data_from_fifo),
         .tx_out     (tx),
@@ -63,18 +72,18 @@ module uart_tx_fifo #(
     );      
     
     // --------------------------------------------------------
-    // Логика прерываний (ИЛИ от Empty и Almost Empty)
+    // Status flip-flops (for Empty and Almost Empty)
     // --------------------------------------------------------
     reg  interrupt_int;
     wire empty_edge;
     wire ae_edge;
     
-    // Детектор 1: FIFO стало полностью пустым (для коротких пакетов)
+    // Event 1: FIFO became non-empty (start condition)
     one_shoot_r empty_rising_edge (
         .clk(clk), .rst(rst), .din(empty_int), .dout(empty_edge)
     );
     
-    // Детектор 2: FIFO опустилось до порога (для длинных пакетов)
+    // Event 2: FIFO crossed the Almost Empty level
     one_shoot_r ae_rising_edge (
         .clk(clk), .rst(rst), .din(almost_empty_int), .dout(ae_edge)
     );
@@ -82,7 +91,7 @@ module uart_tx_fifo #(
     always @(posedge clk or posedge rst) begin
         if (rst)
             interrupt_int <= 1'b0;  
-        else if (empty_edge | ae_edge) // Сработает в любом случае
+        else if (empty_edge | ae_edge) // latch on any of the two events
             interrupt_int <= 1'b1;  
         else if (rst_interrupt) 
             interrupt_int <= 1'b0;      

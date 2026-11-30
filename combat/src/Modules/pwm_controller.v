@@ -1,3 +1,12 @@
+// =========================================================================
+// MODULE: pwm_controller
+
+//  CPU-mapped PWM generator with software-configurable timing registers
+//  and optional phase synchronization via the soc_in pulse."
+//
+//  Target: Xilinx Spartan-6 (XC6SLX9) / ISE 14.7 / XST
+//  All comments in pure ASCII English.
+// =========================================================================
 `include "define.v"
 
 module pwm_controller #(

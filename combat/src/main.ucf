@@ -1,90 +1,142 @@
+# =============================================================================
+# FILE: main.ucf
+#
+# Physical constraints for the BC combat FPGA top level (main.v).
+# Target Silicon: Xilinx Spartan-6 (XC6SLX9-2TQG144)
+# Toolchain:      ISE 14.7
+#
+# Conventions:
+#   - All I/O are LVCMOS33 (3.3 V board domain).
+#   - Signal names ending with _N are ACTIVE LOW.
+#   - Direction words (IN / OUT) are written from the FPGA point of view.
+#   - Every NET line here has a matching port in main.v - keep both in sync.
+# =============================================================================
 
-
-# Only primary clock is needed now, ISE derives the rest via feedback loop
+# -----------------------------------------------------------------------------
+# GLOBAL CLOCK
+# Only the 25 MHz board oscillator is constrained explicitly. The internal
+# 100 MHz clock is synthesized by the DCM (CLKFX) inside system_clk_rst;
+# ISE derives its period and all derived constraints from this input
+# specification via the DCM feedback loop - do NOT add a manual TIMESPEC
+# for the 100 MHz net.
+# -----------------------------------------------------------------------------
 NET "clk_25mHz" TNM_NET = "TNM_IN_CLK";
 TIMESPEC "TS_IN_CLK" = PERIOD "TNM_IN_CLK" 40 ns HIGH 50%;
 
+# -----------------------------------------------------------------------------
+# PHYSICAL PIN ASSIGNMENTS
+# -----------------------------------------------------------------------------
 
+# --- System clock input (board 25 MHz oscillator) ---
+NET "clk_25mHz"            LOC = "P55"  | IOSTANDARD = LVCMOS33;
 
+# -----------------------------------------------------------------------------
+# STM32 FSMC PARALLEL BUS (main control/data path, 16-bit, 3-wire handshake)
+#
+# Address map carried on the 10 address lines:
+#   fsmc_addr[9:6] = Device ID   (1..5, see define.v _D_F_*_ID_)
+#   fsmc_addr[5:0] = Register offset inside the selected device (64 regs)
+#
+# Read strobe:  fsmc_noe_N low + fsmc_ne_N low   -> FPGA drives fsmc_data
+# Write strobe: rising edge of fsmc_nwe_N while fsmc_ne_N is low
+#
+# fsmc_data[15:0] has internal PULLUP: keeps the bus in a defined level while
+# the FPGA is configured but the STM32 is still in reset / bus tri-stated.
+# -----------------------------------------------------------------------------
 
-#. 	Physical Pin Assignments
-#	system
-NET	"clk_25mHz"		LOC = "P55"	| IOSTANDARD = LVCMOS33;  	  
+# Address bus A0..A9 (IN from STM32 FSMC)
+NET "fsmc_addr<0>"         LOC = "P143" | IOSTANDARD = LVCMOS33;
+NET "fsmc_addr<1>"         LOC = "P142" | IOSTANDARD = LVCMOS33;
+NET "fsmc_addr<2>"         LOC = "P141" | IOSTANDARD = LVCMOS33;
+NET "fsmc_addr<3>"         LOC = "P140" | IOSTANDARD = LVCMOS33;
+NET "fsmc_addr<4>"         LOC = "P139" | IOSTANDARD = LVCMOS33;
+NET "fsmc_addr<5>"         LOC = "P138" | IOSTANDARD = LVCMOS33;
+NET "fsmc_addr<6>"         LOC = "P137" | IOSTANDARD = LVCMOS33;
+NET "fsmc_addr<7>"         LOC = "P134" | IOSTANDARD = LVCMOS33;
+NET "fsmc_addr<8>"         LOC = "P100" | IOSTANDARD = LVCMOS33;
+NET "fsmc_addr<9>"         LOC = "P101" | IOSTANDARD = LVCMOS33;
 
-#	stm32 	 
- 
-NET	"fsmc_addr<0>"	LOC = "P143"| IOSTANDARD = LVCMOS33; 
-NET	"fsmc_addr<1>"	LOC = "P142"| IOSTANDARD = LVCMOS33; 
-NET	"fsmc_addr<2>"	LOC = "P141"| IOSTANDARD = LVCMOS33; 
-NET	"fsmc_addr<3>"	LOC = "P140"| IOSTANDARD = LVCMOS33; 
-NET	"fsmc_addr<4>"	LOC = "P139"| IOSTANDARD = LVCMOS33; 
-NET	"fsmc_addr<5>"	LOC = "P138"| IOSTANDARD = LVCMOS33; 
-NET	"fsmc_addr<6>"	LOC = "P137"| IOSTANDARD = LVCMOS33; 
-NET	"fsmc_addr<7>"	LOC = "P134"| IOSTANDARD = LVCMOS33; 
-NET	"fsmc_addr<8>"	LOC = "P100"| IOSTANDARD = LVCMOS33; 
-NET	"fsmc_addr<9>"	LOC = "P101"| IOSTANDARD = LVCMOS33; 
+# Bidirectional data bus D0..D15 (PULLUP: safe idle level, see note above)
+NET "fsmc_data<0>"         LOC = "P133" | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "fsmc_data<1>"         LOC = "P132" | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "fsmc_data<2>"         LOC = "P131" | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "fsmc_data<3>"         LOC = "P127" | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "fsmc_data<4>"         LOC = "P126" | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "fsmc_data<5>"         LOC = "P124" | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "fsmc_data<6>"         LOC = "P123" | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "fsmc_data<7>"         LOC = "P121" | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "fsmc_data<8>"         LOC = "P120" | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "fsmc_data<9>"         LOC = "P119" | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "fsmc_data<10>"        LOC = "P118" | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "fsmc_data<11>"        LOC = "P117" | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "fsmc_data<12>"        LOC = "P116" | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "fsmc_data<13>"        LOC = "P115" | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "fsmc_data<14>"        LOC = "P114" | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "fsmc_data<15>"        LOC = "P112" | IOSTANDARD = LVCMOS33 | PULLUP;
 
-NET "fsmc_data<0>"  LOC = "P133" | IOSTANDARD = LVCMOS33 | PULLUP;
-NET "fsmc_data<1>"  LOC = "P132" | IOSTANDARD = LVCMOS33 | PULLUP;
-NET "fsmc_data<2>"  LOC = "P131" | IOSTANDARD = LVCMOS33 | PULLUP;
-NET "fsmc_data<3>"  LOC = "P127" | IOSTANDARD = LVCMOS33 | PULLUP;
-NET "fsmc_data<4>"  LOC = "P126" | IOSTANDARD = LVCMOS33 | PULLUP;
-NET "fsmc_data<5>"  LOC = "P124" | IOSTANDARD = LVCMOS33 | PULLUP;
-NET "fsmc_data<6>"  LOC = "P123" | IOSTANDARD = LVCMOS33 | PULLUP;
-NET "fsmc_data<7>"  LOC = "P121" | IOSTANDARD = LVCMOS33 | PULLUP;
-NET "fsmc_data<8>"  LOC = "P120" | IOSTANDARD = LVCMOS33 | PULLUP;
-NET "fsmc_data<9>"  LOC = "P119" | IOSTANDARD = LVCMOS33 | PULLUP;
-NET "fsmc_data<10>" LOC = "P118" | IOSTANDARD = LVCMOS33 | PULLUP;
-NET "fsmc_data<11>" LOC = "P117" | IOSTANDARD = LVCMOS33 | PULLUP;
-NET "fsmc_data<12>" LOC = "P116" | IOSTANDARD = LVCMOS33 | PULLUP;
-NET "fsmc_data<13>" LOC = "P115" | IOSTANDARD = LVCMOS33 | PULLUP;
-NET "fsmc_data<14>" LOC = "P114" | IOSTANDARD = LVCMOS33 | PULLUP;
-NET "fsmc_data<15>" LOC = "P112" | IOSTANDARD = LVCMOS33 | PULLUP;	
-	
-NET	"fsmc_ne_N"		LOC = "P111" | IOSTANDARD = LVCMOS33; 
-NET	"fsmc_noe_N"	LOC = "P104" | IOSTANDARD = LVCMOS33; 
-NET	"fsmc_nwe_N"	LOC = "P105" | IOSTANDARD = LVCMOS33; 
-NET	"fpga_2_stm32_interrupt_N"	LOC = "P80"| IOSTANDARD = LVCMOS33;   
-						  
-#	stm32 spi
+# Handshake / control strobes from STM32 FSMC (all active low)
+NET "fsmc_ne_N"            LOC = "P111" | IOSTANDARD = LVCMOS33;  # IN  chip select (bank enable)
+NET "fsmc_noe_N"           LOC = "P104" | IOSTANDARD = LVCMOS33;  # IN  output enable = read strobe
+NET "fsmc_nwe_N"           LOC = "P105" | IOSTANDARD = LVCMOS33;  # IN  write enable  = write strobe
 
-NET	"spi_mosi"		LOC = "P82"  | IOSTANDARD = LVCMOS33; 
-NET	"spi_sck"		LOC = "P81"  | IOSTANDARD = LVCMOS33; 
-NET	"spi_nss"		LOC = "P84"  | IOSTANDARD = LVCMOS33; 
-NET	"spi_miso"		LOC = "P83"  | IOSTANDARD = LVCMOS33; 
+# Hardware interrupt to the STM32 (open collector style usage, active low).
+# Driven low by the interrupt controller while any unmasked IRQ is pending.
+NET "fpga_2_stm32_interrupt_N" LOC = "P80" | IOSTANDARD = LVCMOS33; # OUT IRQ to STM32 EXTI
 
-#	kpa uart   (DD1)
-NET "gpio_0_ten"		LOC = "P75"	 | IOSTANDARD = LVCMOS33;  
-NET	"uart_kpa_ten0" 	LOC = "P67"	 | IOSTANDARD = LVCMOS33; 	
-NET "uart_stm32_2_fpga"	LOC = "P97"	 | IOSTANDARD = LVCMOS33; 
-NET "uart_fpga_2_kpa"	LOC = "P78"	 | IOSTANDARD = LVCMOS33; 
-NET "uart_kpa_2_fpga"	LOC = "P66"	 | IOSTANDARD = LVCMOS33; 
-NET "uart_fpga_2_stm32"	LOC = "P95"	 | IOSTANDARD = LVCMOS33; 
+# -----------------------------------------------------------------------------
+# STM32 SPI POLLING BRIDGE (Mode 0, 32-bit frame: 16-bit R/W+address
+# header + 16-bit data). Debug echo device only - not used by BC application
+# software (kept for service/diagnostics, mirrors the MSB reference design).
+# -----------------------------------------------------------------------------
+NET "spi_mosi"             LOC = "P82"  | IOSTANDARD = LVCMOS33;  # IN  data from STM32
+NET "spi_sck"              LOC = "P81"  | IOSTANDARD = LVCMOS33;  # IN  serial clock from STM32
+NET "spi_nss"              LOC = "P84"  | IOSTANDARD = LVCMOS33;  # IN  chip select from STM32
+NET "spi_miso"             LOC = "P83"  | IOSTANDARD = LVCMOS33;  # OUT data to STM32
 
-#	vt100 uart	 (DD2) 
-NET "uart_vt100_ten"			LOC = "P61"	 | IOSTANDARD = LVCMOS33;
-NET "uart_stm32_vt100_2_fpga"	LOC = "P94"	 | IOSTANDARD = LVCMOS33; 
-NET "uart_fpga_2_vt100"			LOC = "P62"	 | IOSTANDARD = LVCMOS33; 
-NET "uart_vt100_2_fpga"			LOC = "P51"	 | IOSTANDARD = LVCMOS33; 
-NET "uart_fpga_2_stm32_vt100"	LOC = "P93"	 | IOSTANDARD = LVCMOS33; 
-  
-#  	FPGA uarts	 
-#	--- msb	---
-NET "uart_msb_rx"		LOC = "P8"	 | IOSTANDARD = LVCMOS33;
-NET "uart_msb_tx"	  	LOC = "P6"	 | IOSTANDARD = LVCMOS33;
-NET "uart_msb_ten"	  	LOC = "P7"	 | IOSTANDARD = LVCMOS33;	
+# -----------------------------------------------------------------------------
+# KPA UART CHANNEL (line transceiver DD1)
+# Frame format and baud are set by uart_full registers (uart_define.v
+# defaults: 8 data bits, 2 stop bits). "ten" = transceiver driver enable.
+# -----------------------------------------------------------------------------
+NET "gpio_0_ten"           LOC = "P75"  | IOSTANDARD = LVCMOS33;  # IN  external TX-enable control input
+NET "uart_kpa_ten0"        LOC = "P67"  | IOSTANDARD = LVCMOS33;  # OUT driver enable, DD1 line 0
+NET "uart_stm32_2_fpga"    LOC = "P97"  | IOSTANDARD = LVCMOS33;  # IN  RX from STM32 side of the channel
+NET "uart_fpga_2_kpa"      LOC = "P78"  | IOSTANDARD = LVCMOS33;  # OUT TX to KPA transceiver
+NET "uart_kpa_2_fpga"      LOC = "P66"  | IOSTANDARD = LVCMOS33;  # IN  RX from KPA transceiver
+NET "uart_fpga_2_stm32"    LOC = "P95"  | IOSTANDARD = LVCMOS33;  # OUT TX back to STM32 (loop of the channel)
 
-#	--- pspm ---
-NET "uart_pspm_rx"		LOC = "P5"	 | IOSTANDARD = LVCMOS33;
-NET "uart_pspm_tx"	  	LOC = "P1"	 | IOSTANDARD = LVCMOS33;
-NET "uart_pspm_ten"	  	LOC = "P2"	 | IOSTANDARD = LVCMOS33;
+# -----------------------------------------------------------------------------
+# VT100 TERMINAL UART CHANNEL (line transceiver DD2)
+# -----------------------------------------------------------------------------
+NET "uart_vt100_ten"       LOC = "P61"  | IOSTANDARD = LVCMOS33;  # OUT driver enable, DD2
+NET "uart_stm32_vt100_2_fpga" LOC = "P94" | IOSTANDARD = LVCMOS33; # IN  RX from STM32
+NET "uart_fpga_2_vt100"    LOC = "P62"  | IOSTANDARD = LVCMOS33;  # OUT TX to VT100 terminal
+NET "uart_vt100_2_fpga"    LOC = "P51"  | IOSTANDARD = LVCMOS33;  # IN  RX from VT100 terminal
+NET "uart_fpga_2_stm32_vt100" LOC = "P93" | IOSTANDARD = LVCMOS33; # OUT TX back to STM32
 
-   
+# -----------------------------------------------------------------------------
+# FPGA UART COPROCESSOR LINES (uart_full devices 4 and 5)
+# Point-to-point links to the peer boards; "ten" is the driver enable.
+# -----------------------------------------------------------------------------
 
-#	debug	 
-NET "adj_permission_N" LOC = "P74" |   IOSTANDARD = LVCMOS33;
-NET	"led<0>"		LOC = "P99"	 | IOSTANDARD = LVCMOS33;
-NET	"led<1>"		LOC = "P98"	 | IOSTANDARD = LVCMOS33;
-NET "tp2"			LOC = "P79"	 | IOSTANDARD = LVCMOS33;
-NET "tp3"			LOC = "P50"	 | IOSTANDARD = LVCMOS33;	
-NET "tp4"			LOC = "P102" | IOSTANDARD = LVCMOS33;
+# --- UART to MSB board (MPOS), FSMC device ID 4 ---
+NET "uart_msb_rx"          LOC = "P8"   | IOSTANDARD = LVCMOS33;  # IN  RX from MSB board
+NET "uart_msb_tx"          LOC = "P6"   | IOSTANDARD = LVCMOS33;  # OUT TX to MSB board
+NET "uart_msb_ten"         LOC = "P7"   | IOSTANDARD = LVCMOS33;  # OUT driver enable
+
+# --- UART to PSPM board, FSMC device ID 5 ---
+NET "uart_pspm_rx"         LOC = "P5"   | IOSTANDARD = LVCMOS33;  # IN  RX from PSPM board
+NET "uart_pspm_tx"         LOC = "P1"   | IOSTANDARD = LVCMOS33;  # OUT TX to PSPM board
+NET "uart_pspm_ten"        LOC = "P2"   | IOSTANDARD = LVCMOS33;  # OUT driver enable
+
+# -----------------------------------------------------------------------------
+# DEBUG / SERVICE
+# Testpoints are driven through the debug_module MISC register
+# (test_bus multiplexer in main.v), LEDs - through its status bits.
+# -----------------------------------------------------------------------------
+NET "adj_permission_N"     LOC = "P74"  | IOSTANDARD = LVCMOS33;  # OUT adjustment permission, active low
+NET "led<0>"               LOC = "P99"  | IOSTANDARD = LVCMOS33;  # OUT status LED 0
+NET "led<1>"               LOC = "P98"  | IOSTANDARD = LVCMOS33;  # OUT status LED 1
+NET "tp2"                  LOC = "P79"  | IOSTANDARD = LVCMOS33;  # OUT diagnostic testpoint 2
+NET "tp3"                  LOC = "P50"  | IOSTANDARD = LVCMOS33;  # OUT configurable testpoint 3
+NET "tp4"                  LOC = "P102" | IOSTANDARD = LVCMOS33;  # OUT configurable testpoint 4

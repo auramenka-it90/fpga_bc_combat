@@ -1,3 +1,13 @@
+// =========================================================================
+// MODULE: system_clk_rst
+
+//  Clock / reset / tick generator: IBUFG + DCM synthesizes 100 MHz from the
+//  25 MHz board reference, DCM-locked synchronized system reset and a
+//  1 kHz tick derived from the 100 MHz domain."
+//
+//  Target: Xilinx Spartan-6 (XC6SLX9) / ISE 14.7 / XST
+//  All comments in pure ASCII English.
+// =========================================================================
 `include "define.v"
 
 module system_clk_rst (

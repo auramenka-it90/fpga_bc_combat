@@ -1,3 +1,12 @@
+// =========================================================================
+// MODULE: uart_define.v (macros)
+
+//  UART default geometry macros: data bits, stop bits, TX/RX FIFO depth
+//  (powers of two). Used as uart_full parameter defaults."
+//
+//  Target: Xilinx Spartan-6 (XC6SLX9) / ISE 14.7 / XST
+//  All comments in pure ASCII English.
+// =========================================================================
 
 `timescale 1ns / 1ps			 
 

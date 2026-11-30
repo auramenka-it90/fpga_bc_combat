@@ -1,130 +1,130 @@
 `timescale 1ns / 1ps
-
-// =========================================================================
-// Module: spi_stm32_fpga_bridge
-// Mode: SPI Mode 0 (CPOL=0, CPHA=0) [cite: 196]
-// Max Speed: 21 MHz (SPI_HALF = 24 ns at 100 MHz System Clock) [cite: 203]
-// Transaction: 40 bits (16 Addr + 8 Dummy + 16 Data) [cite: 263]
-// =========================================================================
+//////////////////////////////////////////////////////////////////////////////////
+// Module Name: spi_stm32_fpga_bridge
+// Description: High-speed SPI Slave Bridge for STM32 (Mode 0).
+//              Optimized for ZERO-LATENCY combinatorial read buses.
+//              Registers optimized to prevent synthesis warnings.
+//////////////////////////////////////////////////////////////////////////////////
 
 module spi_stm32_fpga_bridge (
     input  wire        clk,       // System clock (100 MHz)
-    input  wire        rst,       // Synchronous reset [cite: 201]
+    input  wire        rst,       // Synchronous reset active high
     
     // --- SPI Interface (Mode 0) ---
     input  wire        spi_in,    // MOSI
-    input  wire        sck_in,    // SCK
+    input  wire        sck_in,    // SCK 
     input  wire        nss_in,    // CS (Active Low)
-    output wire        spi_out,   // MISO (Push-Pull, no Z-state) [cite: 431, 440]
+    output reg         spi_out,   // MISO
     
     // --- Internal Local Bus ---
-    output reg  [9:0]  addr,      // 10-bit Address [cite: 210]
+    output reg  [9:0]  addr,      // 10-bit Address
     output reg  [15:0] dout,      // Data to FPGA (Write)
     input  wire [15:0] din,       // Data from FPGA (Read)
-    output reg         wr_strobe, // Write pulse (1 clk) [cite: 212]
-    output reg         rd,        // Read enable level
-    output wire        busy       // Bridge status [cite: 212]
+    output reg         wr_strobe, // Write pulse (1 clk wide)
+    output reg         rd,        // Read enable pulse (1 clk wide)
+    output wire        busy       // Bridge status
 );
 
-    // =========================================================================
-    // 1. CDC & METASTABILITY AVOIDANCE (2-Stage Shift Registers)
-    // Minimizes latency for 21 MHz operation. [cite: 199, 203]
-    // =========================================================================
-    reg [1:0] sck_s, nss_s, mosi_s;
-    
+    // --- Synchronizers & Edge Detectors ---
+    reg [2:0] sck_sync;
+    reg [2:0] nss_sync;
+    reg [1:0] mosi_sync;
+
     always @(posedge clk) begin
         if (rst) begin
-            sck_s  <= 2'b00;
-            nss_s  <= 2'b11; // Active low, reset to 1
-            mosi_s <= 2'b00;
+            sck_sync  <= 3'b000;
+            nss_sync  <= 3'b111;
+            mosi_sync <= 2'b00;
         end else begin
-            sck_s  <= {sck_s[0],  sck_in};
-            nss_s  <= {nss_s[0],  nss_in};
-            mosi_s <= {mosi_s[0], spi_in};
+            sck_sync  <= {sck_sync[1:0], sck_in};
+            nss_sync  <= {nss_sync[1:0], nss_in};
+            mosi_sync <= {mosi_sync[0],  spi_in};
         end
     end
 
-    // Edge detectors based on synchronized signals [cite: 200]
-    wire sck_rise   = (sck_s == 2'b01);
-    wire sck_fall   = (sck_s == 2'b10);
-    wire nss_active = ~nss_s[1];
-    
+    wire sck_rising  = (sck_sync[1:0] == 2'b01);
+    wire sck_falling = (sck_sync[1:0] == 2'b10);
+    wire nss_active  = ~nss_sync[1];
+
     assign busy = nss_active;
 
-    // =========================================================================
-    // 2. LINEAR BIT COUNTER & SPI TRANSACTION
-    // =========================================================================
-    reg [5:0]  bit_cnt;   
-    reg [15:0] shift_rx, shift_tx;
-    reg        rw_flag;
+    // --- Main SPI State Machine ---
+    reg [5:0]  bit_cnt;
+    reg [15:0] rx_shifter; // Reduced to 16 bits to remove synthesis warnings
+    reg [15:0] tx_shifter;
+    reg        is_write;
 
     always @(posedge clk) begin
         if (rst) begin
-            bit_cnt   <= 6'd0;
-            addr      <= 10'd0;
-            dout      <= 16'd0;
+            bit_cnt    <= 6'd0;
+            rx_shifter <= 16'd0;
+            tx_shifter <= 16'd0;
+            addr       <= 10'd0;
+            dout       <= 16'd0;
+            wr_strobe  <= 1'b0;
+            rd         <= 1'b0;
+            is_write   <= 1'b0;
+            spi_out    <= 1'b0;
+        end else if (!nss_active) begin
+            bit_cnt    <= 6'd0;
+            rx_shifter <= 16'd0;
+            wr_strobe  <= 1'b0;
+            rd         <= 1'b0;
+            spi_out    <= 1'b0; 
+        end else begin
+            // Default strobe values
             wr_strobe <= 1'b0;
             rd        <= 1'b0;
-            rw_flag   <= 1'b0;
-            shift_rx  <= 16'd0;
-            shift_tx  <= 16'd0;
-        end else begin
-            wr_strobe <= 1'b0; // Auto-clear write strobe
 
-            if (!nss_active) begin
-                bit_cnt <= 6'd0;
-                rd      <= 1'b0;
-            end else begin
-                // -------------------------------------------------------------
-                // SAMPLE PHASE: MOSI Capturing (Rising Edge) [cite: 196]
-                // -------------------------------------------------------------
-                if (sck_rise) begin
-                    shift_rx <= {shift_rx[14:0], mosi_s[0]};
-                    bit_cnt  <= bit_cnt + 1'b1;
+            // --- 1. ZERO-LATENCY COMBINATORIAL READ LATCH ---
+            if (rd) begin
+                tx_shifter <= din;
+            end
 
-                    // Bit 16 (Index 15): End of Address Phase
-                    if (bit_cnt == 6'd15) begin
-                        rw_flag <= shift_rx[14]; // 1 = Write, 0 = Read [cite: 211]
-                        addr    <= {shift_rx[8:0], mosi_s[0]};
-                        
-                        // Address Prefetch: activate 'rd' early [cite: 205]
-                        if (~shift_rx[14]) rd <= 1'b1;
-                    end
+            // --- 2. MOSI PATH (Sampling on SCK Rising Edge) ---
+            if (sck_rising) begin
+                bit_cnt    <= bit_cnt + 1'b1;
+                // Shift 16 bits to prevent unused node warnings
+                rx_shifter <= {rx_shifter[14:0], mosi_sync[1]};
+                
+                // HEADER COMPLETE: Received 16 bits (Word 1: Command + Address)
+                if (bit_cnt == 6'd15) begin
+                    is_write <= rx_shifter[14]; // rx_shifter[15] was R/W bit before shift
+                    addr     <= {rx_shifter[8:0], mosi_sync[1]};
                     
-                    // Bit 24 (Index 23): End of Dummy Phase
-                    if (bit_cnt == 6'd23 && ~rw_flag) begin
-                        // Latch data from local bus into tx register [cite: 424, 438]
-                        shift_tx <= din; 
-                    end
-
-                    // Bit 40 (Index 39): End of Data Phase
-                    if (bit_cnt == 6'd39) begin
-                        if (rw_flag) begin
-                            dout <= {shift_rx[14:0], mosi_s[0]};
-                            wr_strobe <= 1'b1;
-                        end
-                        rd <= 1'b0; // Terminate read
+                    if (rx_shifter[14] == 1'b0) begin
+                        rd <= 1'b1; // Trigger read pulse
                     end
                 end
 
-                // -------------------------------------------------------------
-                // SHIFT PHASE: MISO Output (Falling Edge) [cite: 196]
-                // -------------------------------------------------------------
-                if (sck_fall) begin
-                    // Shift out data only during Data Phase [cite: 428, 439]
-                    if (bit_cnt > 6'd24 && ~rw_flag) begin
-                        shift_tx <= {shift_tx[14:0], 1'b0};
+                // WRITE EXECUTION: Received 32 bits total (Word 2: Write Data)
+                if (bit_cnt == 6'd31) begin
+                    if (is_write) begin
+                        dout      <= {rx_shifter[14:0], mosi_sync[1]};
+                        wr_strobe <= 1'b1;
+                    end
+                end
+            end
+
+            // --- 3. MISO PATH (Shifting on SCK Falling Edge) ---
+            if (sck_falling) begin
+                if (bit_cnt == 6'd16) begin
+                    if (!is_write) begin
+                        spi_out    <= tx_shifter[15];
+                        tx_shifter <= {tx_shifter[14:0], 1'b0};
+                    end else begin
+                        spi_out    <= 1'b0;
+                    end
+                end else if (bit_cnt > 6'd16) begin
+                    if (!is_write) begin
+                        spi_out    <= tx_shifter[15];
+                        tx_shifter <= {tx_shifter[14:0], 1'b0};
+                    end else begin
+                        spi_out    <= 1'b0;
                     end
                 end
             end
         end
     end
-
-    // =========================================================================
-    // 3. PHYSICAL OUTPUT (Push-Pull MISO)
-    // Combinatorial output eliminates 1-clock delay. [cite: 206, 207]
-    // Drives hard '0' when inactive to prevent floating lines. [cite: 431, 440]
-    // =========================================================================
-    assign spi_out = (nss_active && ~rw_flag && bit_cnt >= 6'd24) ? shift_tx[15] : 1'b0;
 
 endmodule

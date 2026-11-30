@@ -1,3 +1,13 @@
+// =========================================================================
+// MODULE: uart_rx_plus_ram
+
+//  RX capture engine: uart_rx plus byte_avail latch, circular capture RAM
+//  with write/read pointers, received-byte counter, XOR checksum state
+//  machine and reception timeout diagnostics (v2: no byte loss in flight)."
+//
+//  Target: Xilinx Spartan-6 (XC6SLX9) / ISE 14.7 / XST
+//  All comments in pure ASCII English.
+// =========================================================================
 `timescale 1ns / 1ps
 
 module uart_rx_plus_ram #(
@@ -19,6 +29,14 @@ module uart_rx_plus_ram #(
 	input  wire             rd,
 	output wire             interrupt, 
 	input  wire             rst_interrupt, 
+	output wire [15:0]      cnt_parity,
+	output wire [15:0]      cnt_frame,
+	output wire [15:0]      cnt_timeout_err,
+	output wire [15:0]      cnt_byte_lost,
+	input  wire             rd_cnt_parity,
+	input  wire             rd_cnt_frame,
+	input  wire             rd_cnt_timeout,
+	input  wire             rd_cnt_lost,
 	input  wire             rx
 	);
 	
@@ -70,6 +88,8 @@ module uart_rx_plus_ram #(
 	// UART RX Instance
 	wire [B-1:0] data_from_rx;
 	wire         rx_done;
+	wire         parity_err_pulse;
+	wire         framing_err_pulse;
 	
 	uart_rx #(
 		.B(B), .STOP(STOP), .N(N)
@@ -79,9 +99,11 @@ module uart_rx_plus_ram #(
 		.ena_parity (ena_parity),
 		.odd0_even1 (odd0_even1),
 		.tick       (tick),
-		.dout       (data_from_rx),
-		.rx_in      (rx),
-		.rx_done    (rx_done)
+		.dout        (data_from_rx),
+		.rx_in       (rx),
+		.rx_done     (rx_done),
+		.parity_err  (parity_err_pulse),
+		.framing_err (framing_err_pulse)
 		);
 	
 	// Time-out ERROR	
@@ -103,10 +125,11 @@ module uart_rx_plus_ram #(
 	assign tc = (cnt_timeout == 0);
 	
 	// --------------------------------------------------------
-	// Memory (RAM) - ÓÁÐÀÍ ÑÁÐÎÑ ÄËß ÑÈÍÒÅÇÀ Â BRAM!
+    // Memory (RAM) - must be inferred for synthesis into BRAM!
 	// --------------------------------------------------------
 	reg [B-1:0] array_reg [0:D_R-1];
 	reg         write_fsm;
+	reg [R_A_L-1:0] write_ptr_reg, write_ptr_next;
 	
 	always @(posedge clk) begin
 			if (write_fsm) 
@@ -127,9 +150,10 @@ module uart_rx_plus_ram #(
 	S_XOR_SUM    = 3'b110;  
 	
 	reg [2:0]       state_reg,     state_next;
-	reg [R_A_L-1:0] write_ptr_reg, write_ptr_next;  
 	reg [B-1:0]     xor_reg,       xor_next;      
 	reg             result_rx_okey;
+	reg             byte_avail;
+	wire            consume_byte;
 	
 	always @(posedge clk or posedge rst) begin
 			if (rst) begin
@@ -145,7 +169,7 @@ module uart_rx_plus_ram #(
 	
 	// Next-state logic (Combinational)
 	always @(*) begin    
-			// Default assignments (èñïîëüçóåì '=')
+            // Default assignments (blocking '=')
 			state_next     = state_reg;
 			xor_next       = xor_reg;   
 			write_ptr_next = write_ptr_reg;
@@ -156,8 +180,8 @@ module uart_rx_plus_ram #(
 				S_IDLE: begin
 						xor_next       = 0;
 						write_ptr_next = 0;
-						if (rx_done) begin
-								state_next = S_WAIT_START;  
+						if (byte_avail) begin
+								state_next = S_WAIT_START;
 							end
 					end     
 				
@@ -173,8 +197,8 @@ module uart_rx_plus_ram #(
 					end
 				
 				S_WAIT_DATA: begin
-						if (rx_done) begin
-								xor_next   = xor_reg ^ data_from_rx; 
+						if (byte_avail) begin
+								xor_next   = xor_reg ^ data_from_rx;
 								write_fsm  = 1'b1; // write to RAM
 								state_next = S_INC_PTR;
 						end else if (tc) begin
@@ -199,7 +223,7 @@ module uart_rx_plus_ram #(
 					end 
 				
 				S_XOR_SUM: begin
-						if (rx_done) begin
+						if (byte_avail) begin
 								if (data_from_rx == xor_reg) begin
 										result_rx_okey = 1'b1;   
 									end  
@@ -226,5 +250,61 @@ module uart_rx_plus_ram #(
 		end
 	
 	assign interrupt = interrupt_int;
+	
+	// D2: byte_avail latch - rx_done is held until the FSM consumes the byte.
+	// Without it, a byte finished during S_INC_PTR/S_LAT0/S_COMPARE was lost.
+	assign consume_byte = byte_avail && (state_reg == S_IDLE || state_reg == S_WAIT_DATA || state_reg == S_XOR_SUM);
+	
+	always @(posedge clk or posedge rst) begin
+			if (rst)
+					byte_avail <= 1'b0;
+				else if (rx_done)
+					byte_avail <= 1'b1;
+				else if (consume_byte)
+					byte_avail <= 1'b0;
+		end
+	
+	// D3a: error counters (8-bit, saturating, read & clear)
+	wire evt_pkt_timeout = tc && (state_reg == S_WAIT_DATA || state_reg == S_XOR_SUM);
+	wire evt_byte_lost   = rx_done && (state_reg == S_INC_PTR || state_reg == S_LAT0 || state_reg == S_COMPARE);
+	
+	reg [15:0] cnt_parity_r;
+	reg [15:0] cnt_frame_r;
+	reg [15:0] cnt_timeout_r;
+	reg [15:0] cnt_lost_r;
+	
+	always @(posedge clk or posedge rst) begin
+		if (rst) begin
+				cnt_parity_r  <= 16'd0;
+				cnt_frame_r   <= 16'd0;
+				cnt_timeout_r <= 16'd0;
+				cnt_lost_r    <= 16'd0;
+			end else begin
+				if (rd_cnt_parity)
+						cnt_parity_r <= 16'd0;
+					else if (parity_err_pulse && ena_parity && (cnt_parity_r != 16'hFFFF))
+						cnt_parity_r <= cnt_parity_r + 16'd1;
+					
+					if (rd_cnt_frame)
+							cnt_frame_r <= 16'd0;
+						else if (framing_err_pulse && (cnt_frame_r != 16'hFFFF))
+							cnt_frame_r <= cnt_frame_r + 16'd1;
+					
+					if (rd_cnt_timeout)
+							cnt_timeout_r <= 16'd0;
+						else if (evt_pkt_timeout && (cnt_timeout_r != 16'hFFFF))
+							cnt_timeout_r <= cnt_timeout_r + 16'd1;
+					
+					if (rd_cnt_lost)
+							cnt_lost_r <= 16'd0;
+						else if (evt_byte_lost && (cnt_lost_r != 16'hFFFF))
+							cnt_lost_r <= cnt_lost_r + 16'd1;
+				end
+		end
+	
+	assign cnt_parity      = cnt_parity_r;
+	assign cnt_frame       = cnt_frame_r;
+	assign cnt_timeout_err = cnt_timeout_r;
+	assign cnt_byte_lost   = cnt_lost_r;
 	
 endmodule

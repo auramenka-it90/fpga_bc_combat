@@ -1,3 +1,13 @@
+// =========================================================================
+// MODULE: debug_module
+
+//  CPU debug/loopback device: FEED_BACK register echoes written value,
+//  CONST register returns the constant ID 16'hDEAD, MISC register is
+//  exported as test_out for top-level testpoint/LED multiplexing."
+//
+//  Target: Xilinx Spartan-6 (XC6SLX9) / ISE 14.7 / XST
+//  All comments in pure ASCII English.
+// =========================================================================
 
 `include "define.v"
 

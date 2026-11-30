@@ -1,3 +1,12 @@
+// =========================================================================
+// MODULE: uart_tx
+
+//  UART transmitter: serializes one byte (configurable data width B and
+//  STOP bits) driven by one-clock "tick" pulses supplied at the bit rate."
+//
+//  Target: Xilinx Spartan-6 (XC6SLX9) / ISE 14.7 / XST
+//  All comments in pure ASCII English.
+// =========================================================================
 `timescale 1ns / 1ps
 
 module uart_tx #(
@@ -54,7 +63,7 @@ module uart_tx #(
     
     // FSM Next-State Logic (Combinational)
     always @(*) begin
-        // Default assignments to avoid latches (используем '=')
+        // Default assignments to avoid latches (blocking '=')
         state_next  = state_reg;
         s_next      = s_reg;
         n_next      = n_reg;
@@ -76,7 +85,7 @@ module uart_tx #(
             S_START: begin
                 if (tick) begin
                     tx_next = 1'b0;
-                    if (s_reg == (N-1)) begin // Исправлено с 15 на (N-1)
+                    if (s_reg == (N-1)) begin // last tick of the bit (N-1)
                         state_next = S_DATA;      
                         s_next     = 0;
                         n_next     = 0;

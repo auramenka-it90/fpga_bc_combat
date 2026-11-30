@@ -1,3 +1,12 @@
+// =========================================================================
+// MODULE: uart_rx
+
+//  UART receiver: bit-level FSM with N-tick oversampling, configurable
+//  parity polarity, registered parity/framing error pulses (v2)."
+//
+//  Target: Xilinx Spartan-6 (XC6SLX9) / ISE 14.7 / XST
+//  All comments in pure ASCII English.
+// =========================================================================
 `timescale 1ns / 1ps
 
 module uart_rx #(
@@ -12,7 +21,9 @@ module uart_rx #(
     input  wire         tick,
     output wire [B-1:0] dout,   
     input  wire         rx_in,    
-    output reg          rx_done
+    output reg          rx_done,
+    output wire         parity_err,
+    output wire         framing_err
 );     
     
     // FSM States
@@ -57,14 +68,31 @@ module uart_rx #(
         end
     end
     
+    // D3b: registered error pulses - immune to combinational decode glitches
+    // (asserted one clock after the event cycle, sampled from settled FF values)
+    reg parity_err_r;
+    reg framing_err_r;
+    always @(posedge clk or posedge rst) begin
+        if (rst) begin
+            parity_err_r  <= 1'b0;
+            framing_err_r <= 1'b0;
+        end else begin
+            parity_err_r  <= (state_reg == S_PARITY) && tick && (s_reg == (N-1)) &&
+                             (odd0_even1 ? (rx != ^b_reg) : (rx != ~^b_reg));
+            framing_err_r <= (state_reg == S_STOP) && tick && (s_reg == (N-1)) && (rx != 1'b1);
+        end
+    end
+    assign parity_err  = parity_err_r;
+    assign framing_err = framing_err_r;
+    
     // FSM Next-State Logic (Combinational)
     always @(*) begin
-        // Default assignments to avoid latches (используем '=')
+        // Default assignments to avoid latches (blocking '=')
         state_next = state_reg;
         s_next     = s_reg;
         n_next     = n_reg;
         b_next     = b_reg;
-        rx_done    = 1'b0;       
+        rx_done    = 1'b0;
         
         case (state_reg)
             S_IDLE: begin
@@ -115,13 +143,15 @@ module uart_rx #(
                         if (odd0_even1) begin
                             if (rx == ^b_reg)
                                 state_next = S_STOP;
-                            else
-                                state_next = S_IDLE; // Parity error
+                            else begin
+                                state_next = S_IDLE; // Parity error counted by registered pulse below
+                            end
                         end else begin
                             if (rx == ~^b_reg)
                                 state_next = S_STOP;
-                            else
-                                state_next = S_IDLE; // Parity error
+                            else begin
+                                state_next = S_IDLE; // Parity error counted by registered pulse below
+                            end
                         end
                     end else begin
                         s_next = s_reg + 1'b1; 
@@ -134,8 +164,9 @@ module uart_rx #(
                     if (s_reg == (N-1)) begin // Receive - always wait for 1 STOP bit
                         if (rx == 1'b1)
                             state_next = S_DONE;
-                        else
-                            state_next = S_IDLE; // Framing error
+                        else begin
+                            state_next  = S_IDLE; // Framing error counted by registered pulse below
+                        end
                     end else begin
                         s_next = s_reg + 1'b1;
                     end 

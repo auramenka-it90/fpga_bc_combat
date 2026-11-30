@@ -1,9 +1,19 @@
+// =========================================================================
+// MODULE: fifo_fsm
+
+//  Synchronous FIFO controller with parameterized data width and depth
+//  (2^W entries). Provides empty / full / almost_empty flags and a word
+//  counter for the UART TX path. RAM is inferred for XST mapping."
+//
+//  Target: Xilinx Spartan-6 (XC6SLX9) / ISE 14.7 / XST
+//  All comments in pure ASCII English.
+// =========================================================================
 `timescale 1ns / 1ps
 
 module fifo_fsm #(
-    parameter B        = 8, // Ширина слова
-    parameter W        = 4, // Ширина адреса (глубина = 2^W)
-    parameter AE_LEVEL = 4  // Порог Almost Empty
+    parameter B        = 8, // data word width
+    parameter W        = 4, // address width (depth = 2^W)
+    parameter AE_LEVEL = 4  // Almost Empty threshold
 )( 
     input  wire         clk,
     input  wire         rst,
@@ -13,10 +23,10 @@ module fifo_fsm #(
     output wire [B-1:0] r_data,
     output wire         empty,
     output wire         full,
-    output wire         almost_empty // <--- НОВЫЙ ВЫХОД
+    output wire         almost_empty // fill level below AE_LEVEL
 );
     
-    localparam D = 2**W; // Глубина FIFO
+    localparam D = 2**W; // FIFO depth
     
     reg [B-1:0] array_reg [0:D-1]; 
     
@@ -30,7 +40,7 @@ module fifo_fsm #(
     wire         wr_en;
     
     // --------------------------------------------------------
-    // Правильный подсчет слов (Word Count)
+    // Word counter (fill level)
     // --------------------------------------------------------
     wire [W-1:0] ptr_diff = w_ptr_reg - r_ptr_reg;
     
@@ -41,7 +51,7 @@ module fifo_fsm #(
     assign almost_empty = (word_count <= AE_LEVEL);
     
     // --------------------------------------------------------
-    // Память (Без сброса для синтеза в LUTRAM)
+    // RAM (inferred - maps to LUTRAM/BRAM)
     // --------------------------------------------------------
     assign wr_en = wr & ~full_reg;
     
@@ -52,7 +62,7 @@ module fifo_fsm #(
     assign r_data = array_reg[r_ptr_reg];
      
     // --------------------------------------------------------
-    // FSM (Ваша оригинальная логика)
+    // Sequential logic: pointers, word count and flags
     // --------------------------------------------------------
     always @(posedge clk or posedge rst) begin
         if (rst) begin

@@ -1,54 +1,87 @@
 `include "define.v"
 
-module main (
-    // --- System Clock ---
-    input  wire        clk_25mHz,                
-    
-    // --- STM32 FSMC Interface (Parallel Bus) ---
-    input  wire [`_D_F_ADDR_WIDTH_-1:0] fsmc_addr, 
-    inout  wire [`_D_DATA_WIDTH_-1:0]   fsmc_data, 
-    input  wire        fsmc_ne_N,                
-    input  wire        fsmc_noe_N,               
-    input  wire        fsmc_nwe_N,               
+// =============================================================================
+// MODULE: main
+//
+// DESCRIPTION:
+//  BC combat FPGA top level.
+//   - 25 MHz reference input -> 100 MHz internal clock, 1 kHz/100 ms ticks.
+//   - STM32 FSMC parallel bus devices: Debug, Interrupt Controller, PWM,
+//     UART0 co-processor (MSB/MPOS), UART1 co-processor (PSPM).
+//   - STM32 SPI polling bridge: Debug device (separate device space).
+//   - UART channel to KPA (DD1) and VT100 terminal (DD2).
+//   - Diagnostic outputs: 2 LEDs, 3 testpoints, adjustment permission pin.
+//
+//  Pin map source: main.ucf (all LOC assignments below mirror the UCF).
+//  Target Silicon: Xilinx Spartan-6 (XC6SLX9-TQG144)
+//  Toolchain:      ISE 14.7 / XST
+//  All comments in pure ASCII English.
+// =============================================================================
 
-    // --- STM32 SPI Interface (Serial Bus) ---
-    input  wire        spi_sck,                  
-    input  wire        spi_mosi,                 
-    input  wire        spi_nss,                  
-    output wire        spi_miso,                 
-    
-    // --- KPA uart ---
-    input  wire        gpio_0_ten,
-    output wire        uart_kpa_ten0,    
-    input  wire        uart_stm32_2_fpga,
-    output wire        uart_fpga_2_kpa,
-    input  wire        uart_kpa_2_fpga,
-    output wire        uart_fpga_2_stm32,
-    
-    // --- VT100 uart --- 
-    output wire        uart_vt100_ten,
-    input  wire        uart_stm32_vt100_2_fpga,
-    output wire        uart_fpga_2_vt100,
-    input  wire        uart_vt100_2_fpga,
-    output wire        uart_fpga_2_stm32_vt100,
-    
-    // --- uarts ----        
+module main (
+    // --- System Clock Input ---
+    input  wire        clk_25mHz,                        // P55  25 MHz reference input
+
+    // =========================================================================
+    // STM32 FSMC INTERFACE (Parallel bus, LVCMOS33)
+    // A[0..9]  : P143,P142,P141,P140,P139,P138,P137,P134,P100,P101
+    // D[0..15] : P133,P132,P131,P127,P126,P124,P123,P121,P120,P119,P118,P117,
+    //            P116,P115,P114,P112 (with PULLUP)
+    // =========================================================================
+    input  wire [`_D_F_ADDR_WIDTH_-1:0] fsmc_addr,       // Address bus A0..A9 (see list above)
+    inout  wire [`_D_DATA_WIDTH_-1:0]   fsmc_data,       // Bidirectional data bus D0..D15
+    input  wire        fsmc_ne_N,                        // P111 (NE)  - device select
+    input  wire        fsmc_noe_N,                       // P104 (NOE) - read strobe
+    input  wire        fsmc_nwe_N,                       // P105 (NWE) - write strobe
+
+    // =========================================================================
+    // STM32 SPI INTERFACE (Serial bus - Polling Bridge)
+    // =========================================================================
+    input  wire        spi_sck,                          // P81 - SPI clock from STM32
+    input  wire        spi_mosi,                         // P82 - MOSI from STM32
+    input  wire        spi_nss,                          // P84 - chip select from STM32
+    output wire        spi_miso,                         // P83 - MISO to STM32
+
+    // =========================================================================
+    // KPA UART CHANNEL (Transceiver DD1)
+    // =========================================================================
+    input  wire        gpio_0_ten,                       // P75 - external TX-enable control input
+    output wire        uart_kpa_ten0,                    // P67 - driver enable, DD1 line 0
+    input  wire        uart_stm32_2_fpga,                // P97 - RX: STM32 side of the channel
+    output wire        uart_fpga_2_kpa,                  // P78 - TX to KPA transceiver
+    input  wire        uart_kpa_2_fpga,                  // P66 - RX from KPA transceiver
+    output wire        uart_fpga_2_stm32,                // P95 - TX back to STM32
+
+    // =========================================================================
+    // VT100 UART CHANNEL (Transceiver DD2)
+    // =========================================================================
+    output wire        uart_vt100_ten,                   // P61 - driver enable, DD2
+    input  wire        uart_stm32_vt100_2_fpga,          // P94 - RX from STM32
+    output wire        uart_fpga_2_vt100,                // P62 - TX to VT100 terminal
+    input  wire        uart_vt100_2_fpga,                // P51 - RX from VT100 terminal
+    output wire        uart_fpga_2_stm32_vt100,          // P93 - TX back to STM32
+
+    // =========================================================================
+    // FPGA UART COPROCESSOR LINES
+    // =========================================================================
     // --- MSB (MPOS) ---
-    input  wire        uart_msb_rx,
-    output wire        uart_msb_tx,
-    output wire        uart_msb_ten,
+    input  wire        uart_msb_rx,                      // P8  - RX from MSB board
+    output wire        uart_msb_tx,                      // P6  - TX to MSB board
+    output wire        uart_msb_ten,                     // P7  - driver enable
     // --- PSPM ---
-    input  wire        uart_pspm_rx,
-    output wire        uart_pspm_tx,
-    output wire        uart_pspm_ten,
-	
-    // --- System & Hardware IO ---	 
-	output wire		   adj_permission_N,
-    output wire        fpga_2_stm32_interrupt_N, 
-    output wire [1:0]  led,   
-    output wire        tp2,
-    output wire        tp3,                      // Configurable Diagnostic Output
-    output wire        tp4                       // Configurable Diagnostic Output
+    input  wire        uart_pspm_rx,                     // P5  - RX from PSPM board
+    output wire        uart_pspm_tx,                     // P1  - TX to PSPM board
+    output wire        uart_pspm_ten,                    // P2  - driver enable
+
+    // =========================================================================
+    // SYSTEM & HARDWARE IO
+    // =========================================================================
+    output wire        adj_permission_N,                 // P74 - adjustment permission (active low)
+    output wire        fpga_2_stm32_interrupt_N,         // P80 - IRQ to STM32 (active low)
+    output wire [1:0]  led,                              // P99 (led0), P98 (led1) - status LEDs
+    output wire        tp2,                              // P79 - diagnostic testpoint
+    output wire        tp3,                              // P50 - configurable diagnostic output
+    output wire        tp4                               // P102 - configurable diagnostic output
 );
 
     // =========================================================================

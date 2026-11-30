@@ -1,18 +1,28 @@
+// =========================================================================
+// MODULE: uart_half_tx
+
+//  Register-mapped transmit subsystem used by uart_full: DIV divider with
+//  16-bit accumulate / tick generator, control register and an instance of
+//  uart_tx_plus_fifo behind a CPU read multiplexer."
+//
+//  Target: Xilinx Spartan-6 (XC6SLX9) / ISE 14.7 / XST
+//  All comments in pure ASCII English.
+// =========================================================================
 `timescale 1ns / 1ps
 
 module uart_half_tx #(
-    parameter BUS_W = 16,   // Ширина шины данных процессора (FSMC)
-    parameter B     = 8,    // Ширина данных UART (оставляем 8 бит)
-    parameter STOP  = 2,    // Количество стоп-битов
-    parameter N     = 16,   // Тиков на один бит
-    parameter W_TX  = 4,    // Ширина адреса TX FIFO (2**W_TX = глубина)
-    parameter AE_TX = 4     // <--- НОВЫЙ ПАРАМЕТР: Порог Almost Empty
+    parameter BUS_W = 16,   // CPU bus data width (FSMC)
+    parameter B     = 8,    // UART data word size
+    parameter STOP  = 2,    // number of stop bits
+    parameter N     = 16,   // divider ratio (ticks per bit)
+    parameter W_TX  = 4,    // TX FIFO size (2**W_TX entries)
+    parameter AE_TX = 4     // Almost Empty level for TX FIFO
 )( 
     input  wire             clk,
     input  wire             rst,
     input  wire [BUS_W-1:0] din,
     output wire [BUS_W-1:0] dout,
-    input  wire [5:0]       addr,   // 6 бит
+    input  wire [5:0]       addr,   // 6-bit register address
     input  wire             wr,
     input  wire             rd,
     output wire             interrupt,
@@ -20,7 +30,7 @@ module uart_half_tx #(
     output wire             ten
 );
     
-    // ADDRESS REGISTERS (6-битные константы)
+    // ADDRESS REGISTERS (6-bit space)
     localparam _P_ADDR_UART_DIV     = 6'b00_0000; 
     localparam _P_ADDR_UART_FIFO_TX = 6'b00_0001; 
     localparam _P_ADDR_UART_STATUS  = 6'b00_0010; 
@@ -37,8 +47,8 @@ module uart_half_tx #(
     wire rst_uart_interrupt_tx = (addr == _P_ADDR_UART_FIFO_TX) ? rd : 1'b0;
     
     // Registers
-    reg [15:0]  reg_uart_div;  // 16-битный инкремент для аккумулятора фазы
-    reg [B-1:0] reg_uart_ctrl; // 8-битный регистр управления
+    reg [15:0]  reg_uart_div;  // divider value (bit rate setting)
+    reg [B-1:0] reg_uart_ctrl; // control register (8 bit)
     
     // Control bits
     wire enable_parity       = reg_uart_ctrl[1];    
@@ -59,7 +69,7 @@ module uart_half_tx #(
         end
     end
         
-    // Read Logic (Добиваем старшие биты нулями до ширины BUS_W)
+    // Read Logic (8-bit value widened onto the BUS_W bus)
     assign dout = (rd_uart_status) ? { {(BUS_W-4){1'b0}}, interrupt_int_tx, 1'b0, empty, full } :
                   (rd_uart_ctrl)   ? { {(BUS_W-B){1'b0}}, reg_uart_ctrl } :
                   {BUS_W{1'b0}};
@@ -67,25 +77,25 @@ module uart_half_tx #(
     // =========================================================================
     // Clock divider UART (Fractional Phase Accumulator)
     // =========================================================================
-    reg [16:0] acc_uart_div; // 17 бит (16 бит остаток + 1 бит переполнения)
+    reg [16:0] acc_uart_div; // 17 bits (16-bit register + 1 carry bit)
     
     always @(posedge clk or posedge rst) begin
         if (rst) begin
             acc_uart_div <= 0;  
         end else begin
-            // Прибавляем значение из регистра к младшим 16 битам аккумулятора
+            // wrap the accumulator into the 16-bit counter field
             acc_uart_div <= {1'b0, acc_uart_div[15:0]} + reg_uart_div;
         end                                      
     end
     
-    // Импульс tick генерируется каждый раз, когда 16-битный аккумулятор переполняется
+    // Bit tick generator: one-clk pulse on 16-bit accumulator overflow
     wire tick = acc_uart_div[16];
     
     // =========================================================================
     // UART TX + FIFO Inst
     // =========================================================================
     uart_tx_fifo #(
-        .B(B), .STOP(STOP), .N(N), .W(W_TX), .AE_LEVEL(AE_TX) // <--- ПРОБРОС ПАРАМЕТРА AE_LEVEL
+        .B(B), .STOP(STOP), .N(N), .W(W_TX), .AE_LEVEL(AE_TX) // pass geometry down
     ) uart_tx_fifo_inst (   
         .clk           (clk),
         .rst           (rst),

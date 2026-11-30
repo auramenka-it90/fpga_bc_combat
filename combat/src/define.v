@@ -1,3 +1,6 @@
+`ifndef __DEFINE_V__
+`define __DEFINE_V__
+
 // =============================================================================
 // GLOBAL SYSTEM DEFINITIONS
 // =============================================================================
@@ -44,4 +47,6 @@
 
 `define		_D_S_NUM_OF_DEV_	    1           // Number of active SPI modules
 `define		_D_S_DEBUG_ID_        	1           // ID 1: SPI Debug Module
+
+`endif // __DEFINE_V__
 	
